@@ -104,7 +104,7 @@ map <- map[map$SNP_name %in% names(SNPs),]
 
 write.table(map, 
             sep = "\t", 
-            file = paste0(input_dir, tag, "POUTINE.pseudo.map"), 
+            file = paste0(input_dir, "/data/", tag, "POUTINE.pseudo.map"), 
             quote = FALSE,
             row.names = FALSE,
             col.names = FALSE)

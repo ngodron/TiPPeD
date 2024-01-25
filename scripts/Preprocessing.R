@@ -12,8 +12,9 @@ Arguments <- c(
   "/toy/pheno.tsv",
   "231206_matrix_SNP_545_calling_60.csv",
   "23-11_Men_Spu.tree",
-  "231122_ident_594_calling_60_without_PGRS.csv",
-  "GWAS_Auto"
+  "/home/Kevin_These/Gene_Approach/Annot/Annot_ref_mycobrowser/",
+  "GWAS_Auto",
+  "~/Kevin_These/2024_Final/GWAS_auto/output/log/"
 )
 
 ## Arguments: Defining file paths and tag (= suffix) ----
@@ -24,11 +25,12 @@ snp_input = Arguments[3]
 newick_input = Arguments[4]
 fastas_input = Arguments[5]
 tag = Arguments[6]
+log_folder = Arguments[7]
 
-# Defining fastabolognese: function to build the object for a pseudo-multifasta (pseudo.mfa) of As and Ts instead of 1s and 0s,
-# used by POUTINE as a SNPs matrix
+# Defining pseudofasta: function to build  a pseudo-multifasta (pseudo.mfa)
+# of As and Ts instead of 1s and 0s, to use with POUTINE.
 
-fastabolognese <- function(x) {
+pseudofasta <- function(x) {
   genome <- c('A', 'T')[as.numeric(x[-1]) + 1]
   genome <- paste0(genome, collapse = "")
   glue('>{x[1]}\n{genome}')
@@ -41,10 +43,10 @@ pheno_df <-
   read.csv(file = pheno_input, sep = '\t', header = TRUE)
 
 pheno_df[3] <-
-  lapply(pheno_df[1], FUN = function(x) paste0("/home/Kevin_These/Gene_Approach/Annot/Annot_ref_mycobrowser/", x,"/", x,".fna"))
+  lapply(pheno_df[1], FUN = function(x) paste0(fastas_input, x,"/", x,".fna"))
 
 # Output list of IDs
-write.table(pheno_df[1], file = paste0(input_dir,"/data/", tag ,"/Men_Spu_IDs.list"), row.names = FALSE, col.names = FALSE, quote = FALSE)
+write.table(pheno_df[1], file = paste0(log_folder ,"/Men_Spu_IDs.list"), row.names = FALSE, col.names = FALSE, quote = FALSE)
 
 # DBGWAS pheno
 write.table(pheno_df, file = paste0(input_dir, "/data/", tag, "/pheno/DBGWAS-", tag, ".pheno"), row.names = FALSE, sep = "\t", quote = FALSE)
@@ -89,22 +91,9 @@ out_fasta <-
 # rownames are not kept by apply() and need to be recovered this way.
 
 out_fasta <-
-  apply(X = out_fasta, MARGIN = 1, FUN = fastabolognese)
-
+  apply(X = out_fasta, MARGIN = 1, FUN = pseudofasta)
 
 out_fasta <- 
   paste0(out_fasta, collapse = '\n')
 
 write(x = out_fasta, file = paste0(input_dir, "/data/", tag, "/", tag, ".pseudo.mfa"))
-
-## Making POUTINE.pseudo.map ----
-
-map <- meta[! duplicated(meta$SNP_name), c("SNP_name", "position")]
-map <- map[map$SNP_name %in% names(SNPs),]
-
-write.table(map, 
-            sep = "\t", 
-            file = paste0(input_dir, "/data/", tag, "POUTINE.pseudo.map"), 
-            quote = FALSE,
-            row.names = FALSE,
-            col.names = FALSE)

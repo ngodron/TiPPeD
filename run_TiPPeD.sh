@@ -17,7 +17,7 @@ time Rscript ./scripts/Preprocessing.R \
 	$treefile \
 	$fastas_folder \
 	$file_suffix \
-	$output_folder"/log/"
+	"$output_folder/log/"
 
 printf 'Building GRanges object from reference genome GFF.\n\n\n\n\n'
 time Rscript ./scripts/GRanges.R \

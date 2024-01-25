@@ -7,8 +7,8 @@
 input_folder="/data"
 
 phenotype_tsv=""
-# File with two tab-separated columns. 1st column: IDs, 2nd column: phenotype (0/1 value)
-# Only IDs from the first column of the phenotype file are kept from all other files. (WIP)
+### File with two tab-separated columns. 1st column: IDs, 2nd column: phenotype (0/1 value)
+### Only IDs from the first column of the phenotype file are kept from all other files. (WIP)
 
 treefile=""
 

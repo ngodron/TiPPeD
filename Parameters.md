@@ -12,25 +12,24 @@ input_folder="/data"
 
 
 phenotype_tsv=""
+
 ###### File with two tab-separated columns. 1st column: IDs, 2nd column: binary phenotype (0 or 1 value).
 ###### Only IDs from the first column of the phenotype file are kept from all other files. (WIP)
 
-
-
 variant_matrix=""
-variant_map=""
 
+variant_map=""
 
 treefile=""
 
-
-
 ref_fasta=""
+
 ref_gff=""
 
-
+ref_feat_fasta=""
 
 fastas_folder="/fastas"
+
 ###### A folder containing strains fasta files, in '/data/fastas/{ID}/{ID}.fna' format for each strain 'ID'
 ###### 		(same format as prokka output)
 
@@ -38,6 +37,7 @@ fastas_folder="/fastas"
 
 ## Output
 output_folder=""
+
 file_suffix=""
 
 

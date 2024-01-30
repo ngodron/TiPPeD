@@ -3,11 +3,10 @@ library("GenomicRanges")
 
 #General parsing script, used after running tools in Docker and before Interpreting_parsed.R
 
-tag <- "545_Men-Spu"
+Arguments <-
+  commandArgs(trailingOnly = TRUE)
 
-# if (!require("BiocManager", quietly = TRUE))
-#   install.packages("BiocManager")
-#   BiocManager::install("GenomicRanges", force = TRUE)
+tag <- "545_Men-Spu"
 
 GRanges_dump_file <- "/home/nicolas/2023/GWAS_594_23-08/Xtra-One_Time_Things/GRanges_H37Rv_inter.dump"
 GRanges_H37Rv <- source(GRanges_dump_file)

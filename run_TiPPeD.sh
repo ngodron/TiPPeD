@@ -19,13 +19,16 @@ time Rscript /scripts/Preprocessing.R \
 	${variant_matrix} \
 	${treefile} \
 	${fastas_folder} \
-	${file_suffix} \
+	${tag} \
 	"${output_folder}/log/"
 
 
 printf 'Running GWAS tools:\n\n\n\n\n'
 time /scripts/Computing_GWAS.sh
 # Args for this bash script are sourced from 'Parameters.md' for conveniance (numerous arguments).
+# NB: The script overwrites user-given treefile with preprocessed newick,
+# 	containing only tips from phenotype_tsv.
+
 
 ##### To do from here
 
@@ -37,7 +40,10 @@ time Rscript /scripts/GRanges.R \
 	"${input_folder}/GRanges.dump"
 
 printf 'Parsing GWAS outputs.\n\n\n\n\n'
-time Rscript /scripts/Parsing_output.R #### PASS ARGUMENTS TO SCRIPT HERE
+time Rscript /scripts/Parsing_output.R \
+	${output_folder} \
+	${tag} \
+	"${input_folder}/GRanges.dump"
 
 printf 'Ranking genes using parsed results.\n\n\n\n\n'
 time Rscript /scripts/Ranking_parsed.R #### PASS ARGUMENTS TO SCRIPT HERE

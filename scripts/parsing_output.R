@@ -10,14 +10,10 @@ output_dir = Arguments[1]
 tag = Arguments[2]
 GRanges_dump_file = Arguments[3]
 
-output_dir <- "/home/nicolas/2023/GWAS_594_23-08/output/"
-tag <- "545_Men-Spu"
-GRanges_dump_file <- "/home/nicolas/2023/GWAS_594_23-08/Xtra-One_Time_Things/GRanges_H37Rv_inter.dump"
+GRanges_ref <- source(GRanges_dump_file)
+GRanges_ref <- GRanges_ref$value
 
-GRanges_H37Rv <- source(GRanges_dump_file)
-GRanges_H37Rv <- GRanges_H37Rv$value
-
-GRanges_seqname <- as.character(seqnames(GRanges_H37Rv))[[1]]
+GRanges_seqname <- as.character(seqnames(GRanges_ref))[[1]]
 
 
 # This script is used to parse outputs from 4 microbial GWAS tools : DBGWAS, POUTINE, pyseer, treeWAS
@@ -44,7 +40,7 @@ columns_names <-  c("Variant_ID", "Position", "Pvalue", "Effect", "Gene", "Info"
 
 
 ## Parsing each test
-# Terminal test
+#### Terminal test ----
 
 Variant_ID <- tibble(names(Term$p.vals))
 Position <- sapply(Variant_ID, FUN = function(x) stringr::str_sub(x, 5, -1))
@@ -75,9 +71,9 @@ Tterm_GRang <-
 
 Tterm_GRang$Pvalue <- treeWAS_terminal$Pvalue # Adding Pvalues to the GRanges object as metadata
 
-Tterm_merge <- mergeByOverlaps(query = Tterm_GRang, subject = GRanges_H37Rv, ignore.strand = TRUE)
+Tterm_merge <- mergeByOverlaps(query = Tterm_GRang, subject = GRanges_ref, ignore.strand = TRUE)
 
-Tterm_nomerge <- subsetByOverlaps(Tterm_GRang, GRanges_H37Rv, invert = TRUE)
+Tterm_nomerge <- subsetByOverlaps(Tterm_GRang, GRanges_ref, invert = TRUE)
 Tterm_nomerge_df <- as.data.frame(Tterm_nomerge)
 
 Tterm_gene <- data.frame(as.data.frame(Tterm_merge$Tterm_GRang), Tterm_merge$name)[,c("start","Tterm_merge.name")]
@@ -96,30 +92,7 @@ treeWAS_terminal$Gene_Rank <-
 treeWAS_terminal <- treeWAS_terminal[,c("Variant_ID", "Position", "Pvalue", "Effect", "Gene", "Gene_Rank", "Info", "Tool" )]
 
 
-
-# # Plots
-# a <- ggplot(Tterm_nomerge_df, aes(x=start, y=1)) + geom_jitter(alpha = 0.2) + ylim(0,2) ; a
-# 
-# b <- ggplot(Tterm_nomerge_df, aes(x=start)) +
-#   geom_histogram(binwidth = 20000) +
-#   geom_vline(xintercept = 3845500, linetype = 'dashed', colour = 'blue', alpha = 0.3) ; b
-# 
-# c <- ggplot(Tterm_nomerge_df, aes(x=start)) +
-#   xlim(3800000,3880000) +
-#   geom_area(stat = "bin", color = "black", fill = "lightblue", alpha = 0.4) +
-#   geom_vline(xintercept = 3845500, linetype = 'dashed', colour = 'blue', alpha = 0.3) +
-#   geom_rect(aes(xmin = 3843885, xmax= 3844640, ymin = 28, ymax = 30), fill = 'blue') + #Rv3427c
-#   geom_rect(aes(xmin = 3847165, xmax= 3847701, ymin = 28, ymax = 30), fill = 'red') ; c #PPE59
-# 
-# d <- ggplot(Tterm_nomerge_df, aes(x=start, y = 1)) +
-#   scale_x_continuous(limits = c(3800000,3880000), name = "Position") +
-#   ylim(0,2) +
-#   geom_vline(xintercept = 3845500, linetype = 'dashed', colour = 'blue', alpha = 0.3) +
-#   geom_jitter(alpha=0.2) ; d
-
-
-
-# Simultaneous test
+#### Simultaneous test ----
 
 Variant_ID <- tibble(names(Simu$p.vals))
 Position <- sapply(Variant_ID, FUN = function(x) stringr::str_sub(x, 5, -1))
@@ -150,9 +123,9 @@ Tsimu_GRang <-
 
 Tsimu_GRang$Pvalue <- treeWAS_simultaneous$Pvalue # Adding Pvalues to the GRanges object as metadata
 
-Tsimu_merge <- mergeByOverlaps(query = Tsimu_GRang, subject = GRanges_H37Rv, ignore.strand = TRUE)
+Tsimu_merge <- mergeByOverlaps(query = Tsimu_GRang, subject = GRanges_ref, ignore.strand = TRUE)
 
-Tsimu_nomerge <- subsetByOverlaps(Tsimu_GRang, GRanges_H37Rv, invert = TRUE)
+Tsimu_nomerge <- subsetByOverlaps(Tsimu_GRang, GRanges_ref, invert = TRUE)
 Tsimu_nomerge_df <- as.data.frame(Tsimu_nomerge)
 
 Tsimu_gene <- data.frame(as.data.frame(Tsimu_merge$Tsimu_GRang), Tsimu_merge$name)[,c("start","Tsimu_merge.name")]
@@ -172,7 +145,7 @@ treeWAS_simultaneous <- treeWAS_simultaneous[,c("Variant_ID", "Position", "Pvalu
 
 
 
-# Subsequent test
+#### Subsequent test ----
   
 Variant_ID <- tibble(names(Subs$p.vals))
 Position <- sapply(Variant_ID, FUN = function(x) stringr::str_sub(x, 5, -1))
@@ -203,9 +176,9 @@ Tsubs_GRang <-
 
 Tsubs_GRang$Pvalue <- treeWAS_subsequent$Pvalue # Adding Pvalues to the GRanges object as metadata
 
-Tsubs_merge <- mergeByOverlaps(query = Tsubs_GRang, subject = GRanges_H37Rv, ignore.strand = TRUE)
+Tsubs_merge <- mergeByOverlaps(query = Tsubs_GRang, subject = GRanges_ref, ignore.strand = TRUE)
 
-Tsubs_nomerge <- subsetByOverlaps(Tsubs_GRang, GRanges_H37Rv, invert = TRUE)
+Tsubs_nomerge <- subsetByOverlaps(Tsubs_GRang, GRanges_ref, invert = TRUE)
 Tsubs_nomerge_df <- as.data.frame(Tsubs_nomerge)
 
 Tsubs_gene <- data.frame(as.data.frame(Tsubs_merge$Tsubs_GRang), Tsubs_merge$name)[,c("start","Tsubs_merge.name")]
@@ -237,8 +210,6 @@ for (tool_df in c(treeWAS_terminal, treeWAS_subsequent, treeWAS_simultaneous)) {
 }
 
 rm(Variant_ID, Position, Pvalue, Effect, Info)
-
-#rm(TREEWAS)
 
 write.table(treeWAS_terminal, file = paste0(output_treeWAS,"parsed_treeWAS_terminal.tsv"), quote = FALSE, sep = "\t", row.names = FALSE)
 write.table(treeWAS_subsequent, file = paste0(output_treeWAS,"parsed_treeWAS_subsequent.tsv"), quote = FALSE, sep = "\t", row.names = FALSE)
@@ -309,21 +280,6 @@ outputfile <- paste0(output_dir, tag,"/pyseer/parsed_pyseer.tsv")
   pyseer_df <- 
     pyseer_df |>
     mutate(kmer_rank = base::rank(x = pyseer_df$lrt_pvalue, ties.method = "min")) # Indexing kmers by rank
-  
-#   pyseer_df_granges <- 
-#     GRanges(seqnames = seqnames(GRanges_H37Rv)@values,
-#             strand = '*', 
-#             ranges = IRanges(
-#             start = as.numeric(str_replace(pattern = '.*:([0-9]+)-[0-9]+', 
-#               replacement = '\\1', string = pyseer_df$annot)), 
-#             end = as.numeric(str_replace(pattern = '.*:[0-9]+-([0-9]+)', 
-#               replacement = '\\1', string = pyseer_df$annot)))
-#     )
-#  metadata(pyseer_df_granges) <- pyseer_df
-#   
-# pyseer_df_ <-
-#   as.data.frame(mergeByOverlaps(query = pyseer_df_granges, subject = GRanges_H37Rv))
-
 
   # pyseer_df[pyseer_df$times_mapped>1,] # To check kmers mapped more than once (variants harder to functionalize)
   # pyseer_df$info
@@ -421,7 +377,7 @@ POUT_GRang <-
     strand = "*"
   )
 
-POUT_merge <- mergeByOverlaps(query = POUT_GRang, subject = GRanges_H37Rv, ignore.strand = TRUE)
+POUT_merge <- mergeByOverlaps(query = POUT_GRang, subject = GRanges_ref, ignore.strand = TRUE)
 
 POUT_gene <- data.frame(as.data.frame(POUT_merge$POUT_GRang), POUT_merge$name)[,c("start","POUT_merge.name")]
 names(POUT_gene)[1] <- "physical_pos"

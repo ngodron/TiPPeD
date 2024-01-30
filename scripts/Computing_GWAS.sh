@@ -30,7 +30,7 @@ time ${tools}/dbgwas/bin/DBGWAS \
 
 ##	treeWAS:
 cd /scripts/
-time Rscript treeWAS_run_dump.R \
+time Rscript ./treeWAS_run_dump.R \
 	${data}/${tag}/pheno/treeWAS-${tag}.pheno \
 	${variant_matrix} \
 	${treefile} \

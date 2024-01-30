@@ -97,18 +97,3 @@ out_fasta <-
   paste0(out_fasta, collapse = '\n')
 
 write(x = out_fasta, file = paste0(input_dir, "/data/", tag, "/", tag, ".pseudo.mfa"))
-<<<<<<< HEAD
-
-## Making POUTINE.pseudo.map ----
-snps <- read.csv(snp_input, row.names = 1, sep = "\t", header=TRUE)
-snps <- meta[! duplicated(meta$SNP_name), c("SNP_name", "position")]
-map <- map[map$SNP_name %in% names(SNPs),]
-
-write.table(map, 
-            sep = "\t", 
-            file = paste0(input_dir, "/data/", tag, "POUTINE.pseudo.map"), 
-            quote = FALSE,
-            row.names = FALSE,
-            col.names = FALSE)
-=======
->>>>>>> 3ba5fe97fb80fae45af5aa8c6f6185ee5d5ba461

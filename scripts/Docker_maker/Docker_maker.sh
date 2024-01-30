@@ -102,7 +102,7 @@ printf "\n\n\nNot much to see here\n\n\n"
 printf "\n\n\nIII.treeWAS\nInstalling software\n\n\n"
 
 printf 'library(devtools)\n' > R_install_treeWAS
-printf 'install_local("/2022_Bact-GWAS_NiGo/00Docker/tools/treeWAS")\nlibrary(treeWAS)' >> R_install_treeWAS
+printf 'install_local("/00Docker/tools/treeWAS")\nlibrary(treeWAS)' >> R_install_treeWAS
 Rscript R_install_treeWAS
 rm R_install_treeWAS
 

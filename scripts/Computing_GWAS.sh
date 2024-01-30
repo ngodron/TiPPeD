@@ -11,7 +11,7 @@ newick="${bact_g}/data/${tag}/${tag}.tree"
 map="${bact_g}/data/2023-11-17.pseudo.map"
 ref_fasta="${bact_g}/ref/h37Rv.fna"
 ref_gff="${bact_g}/ref/230828_H37Rv_promotor.gff"
-loci_fasta="${bact_g}/ref/230831_H37Rv_Genes_Intergenic.fa"
+ref_feat_fasta="${bact_g}/ref/230831_H37Rv_Genes_Intergenic.fa"
 
 
 mkdir -p ${bact_g}/output/${tag}
@@ -54,7 +54,7 @@ time ./poutine.sh \
 
 eval "$(/root/miniconda3/bin/conda shell.bash hook)"
 
-echo ${loci_fasta} > ${bact_g}/data/unitig-c_ref_H37Rv.txt
+echo ${ref_feat_fasta} > ${bact_g}/data/unitig-c_ref_H37Rv.txt
 echo -e "${ref_fasta}\t${ref_gff}\tref" > ${bact_g}/data/annot_pyseer_ref.txt
 
 mkdir ${output_pyseer}

@@ -34,7 +34,8 @@ ref_fasta=""
 
 
 ref_gff=""
-
+###### GFF file for reference genome.
+###### Caution: Loci names should follow the format "gene={locus_name};" in the info column of the GFF.
 
 ref_feat_fasta=""
 ###### Fasta with one sequence per genomic feature, with sequences formatted as follows:

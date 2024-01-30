@@ -29,15 +29,15 @@ time /scripts/Computing_GWAS.sh
 # NB: The script overwrites user-given treefile with preprocessed newick,
 # 	containing only tips from phenotype_tsv.
 
-
-##### To do from here
-
-## WIP: Soft code GRanges making code / specify precise .gff format for input.
+## To be checked
 printf 'Building GRanges object from reference genome GFF.\n\n\n\n\n'
 time Rscript /scripts/GRanges.R \
 	${input_folder} \
 	${ref_gff} \
 	"${input_folder}/GRanges.dump"
+
+
+##### To do from here
 
 printf 'Parsing GWAS outputs.\n\n\n\n\n'
 time Rscript /scripts/Parsing_output.R \

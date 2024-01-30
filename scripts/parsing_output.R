@@ -6,9 +6,14 @@ library("GenomicRanges")
 Arguments <-
   commandArgs(trailingOnly = TRUE)
 
-tag <- "545_Men-Spu"
+output_dir = Arguments[1]
+tag = Arguments[2]
+GRanges_dump_file = Arguments[3]
 
+output_dir <- "/home/nicolas/2023/GWAS_594_23-08/output/"
+tag <- "545_Men-Spu"
 GRanges_dump_file <- "/home/nicolas/2023/GWAS_594_23-08/Xtra-One_Time_Things/GRanges_H37Rv_inter.dump"
+
 GRanges_H37Rv <- source(GRanges_dump_file)
 GRanges_H37Rv <- GRanges_H37Rv$value
 
@@ -26,14 +31,14 @@ GRanges_seqname <- as.character(seqnames(GRanges_H37Rv))[[1]]
 ### Parsing treeWAS results ----
 # Loading dumps
 
-to_parse_treeWAS <- paste0("/home/nicolas/2023/GWAS_594_23-08/output/", tag, "/treeWAS/")
+to_parse_treeWAS <- paste0(output_dir, tag, "/treeWAS/")
 system.time({
   source(paste0(to_parse_treeWAS, "TREEWAS_terminal.dump"))
   source(paste0(to_parse_treeWAS, "TREEWAS_subsequent.dump"))
   source(paste0(to_parse_treeWAS, "TREEWAS_simultaneous.dump"))
 })
 
-output_treeWAS <- paste0("/home/nicolas/2023/GWAS_594_23-08/output/",tag, "/treeWAS/")
+output_treeWAS <- paste0(output_dir,tag, "/treeWAS/")
 
 columns_names <-  c("Variant_ID", "Position", "Pvalue", "Effect", "Gene", "Info", "Tool")
 
@@ -245,8 +250,8 @@ write.table(treeWAS_simultaneous, file = paste0(output_treeWAS,"parsed_treeWAS_s
 
 ### Parsing pyseer results ----
 
-inputfile <- paste0("/home/nicolas/2023/GWAS_594_23-08/output/", tag,"/pyseer/annotated_",tag,"_kmers.txt")
-outputfile <- paste0("/home/nicolas/2023/GWAS_594_23-08/output/", tag,"/pyseer/parsed_pyseer.tsv")
+inputfile <- paste0(output_dir, tag,"/pyseer/annotated_",tag,"_kmers.txt")
+outputfile <- paste0(output_dir, tag,"/pyseer/parsed_pyseer.tsv")
 
 
 # At the moment two issues when running as a function:^
@@ -389,8 +394,8 @@ outputfile <- paste0("/home/nicolas/2023/GWAS_594_23-08/output/", tag,"/pyseer/p
 
 ### Parsing POUTINE results ----
 
-inputfile <- paste0("/home/nicolas/2023/GWAS_594_23-08/output/", tag ,"/POUTINE/poutine_session_2023-08-29_15h-56m-23s.out.sorted_by_a2_maxT") # Change POUTINE input each run with date ? (Annoying)
-outputfile <- paste0("/home/nicolas/2023/GWAS_594_23-08/output/", tag ,"/POUTINE/parsed_POUTINE.tsv")
+inputfile <- paste0(output_dir, tag ,"/POUTINE/POUTINE_out.sorted_by_a2_maxT") # Change POUTINE input each run with date ? (Annoying)
+outputfile <- paste0(output_dir, tag ,"/POUTINE/parsed_POUTINE.tsv")
 
 POUTINE_df <- read_tsv(inputfile)
 
@@ -407,7 +412,7 @@ POUTINE_df <-
   mutate(pvalue_binomial = min(obs_binom_pvalue_a1, obs_binom_pvalue_a2, na.rm = TRUE)) |> # na.rm = TRUE: default behavior outputs NA if encountered
   mutate(pvalue_FWER = min(familywise_pvalue_a1, familywise_pvalue_a2, na.rm = TRUE))
   # mutate(segsite_ID = paste0("SNP_", physical_pos)) |> # Not useful to a comparison with other tools / other POUTINE runs
-  # mutate(effect = ) # No effect value outputed by POUTINE
+  # mutate(effect = ) # No effect value output by POUTINE
 
 POUT_GRang <-
   GenomicRanges::GRanges(
@@ -446,8 +451,8 @@ write_tsv(out_POUTINE, file = outputfile)
 
 ### Parsing DBGWAS results ----
 
-inputfolder <- paste0("/home/nicolas/2023/GWAS_594_23-08/output/", tag,"/DBGWAS/textualOutput/")
-outputfile <- paste0("/home/nicolas/2023/GWAS_594_23-08/output/", tag, "/DBGWAS/parsed_DBGWAS.tsv")
+inputfolder <- paste0(output_dir, tag,"/DBGWAS/textualOutput/")
+outputfile <- paste0(output_dir, tag, "/DBGWAS/parsed_DBGWAS.tsv")
 
 input_annot <- paste0(inputfolder,"all_comps_annotations_info.tsv")
 input_nodes <- paste0(inputfolder,"all_comps_nodes_info.tsv")

@@ -7,25 +7,15 @@ library("glue")
 Arguments <-
   commandArgs(trailingOnly = TRUE)
 
-Arguments <- c(
-  "~/Kevin_These/2024_Final/GWAS_auto/data/",
-  "/toy/pheno.tsv",
-  "231206_matrix_SNP_545_calling_60.csv",
-  "23-11_Men_Spu.tree",
-  "/home/Kevin_These/Gene_Approach/Annot/Annot_ref_mycobrowser/",
-  "GWAS_Auto",
-  "~/Kevin_These/2024_Final/GWAS_auto/output/log/"
-)
-
 ## Arguments: Defining file paths and tag (= suffix) ----
 
-input_dir = Arguments[1]
-pheno_input = Arguments[2]
-snp_input = Arguments[3]
-newick_input = Arguments[4]
-fastas_input = Arguments[5]
-tag = Arguments[6]
-log_folder = Arguments[7]
+input_dir <- Arguments[1]
+pheno_input <- Arguments[2]
+snp_input <- Arguments[3]
+newick_input <- Arguments[4]
+fastas_input <- Arguments[5]
+tag <- Arguments[6]
+log_folder <- Arguments[7]
 
 # Defining pseudofasta: function to build  a pseudo-multifasta (pseudo.mfa)
 # of As and Ts instead of 1s and 0s, to use with POUTINE.
@@ -46,25 +36,27 @@ pheno_df[3] <-
   lapply(pheno_df[1], FUN = function(x) paste0(fastas_input, x,"/", x,".fna"))
 
 # Output list of IDs
-write.table(pheno_df[1], file = paste0(log_folder ,"/Men_Spu_IDs.list"), row.names = FALSE, col.names = FALSE, quote = FALSE)
+write.table(pheno_df[1], file = paste0(log_folder, "/", tag, "_IDs.list"), row.names = FALSE, col.names = FALSE, quote = FALSE)
 
 # DBGWAS pheno
-write.table(pheno_df, file = paste0(input_dir, "/data/", tag, "/pheno/DBGWAS-", tag, ".pheno"), row.names = FALSE, sep = "\t", quote = FALSE)
+write.table(pheno_df, file = paste0(input_dir, tag, "/pheno/DBGWAS-", tag, ".pheno"), row.names = FALSE, sep = "\t", quote = FALSE)
 
 # POUTINE pheno
 out_pheno <-
   pheno_df[,1:2]
 
-write.table(out_pheno, file = paste0(input_dir, "/data/", tag, "/pheno/POUTINE-", tag, ".pheno"), row.names = FALSE, col.names = FALSE, sep = "\t", quote = FALSE)
+write.table(out_pheno, file = paste0(input_dir, tag, "/pheno/POUTINE-", tag, ".pheno"), row.names = FALSE, col.names = FALSE, sep = "\t", quote = FALSE)
+write.table(out_pheno, file = paste0(input_dir, tag, "/pheno/treeWAS-", tag, ".pheno"), row.names = FALSE, col.names = FALSE, sep = "\t", quote = FALSE)
+# Both identical, one pheno file per tool for clarity.
 
 # pyseer pheno
-write.table(out_pheno, file = paste0(input_dir, "/data/", tag, "/pheno/pyseer-", tag, ".pheno"), row.names = FALSE, sep = "\t", quote = FALSE)
+write.table(out_pheno, file = paste0(input_dir, tag, "/pheno/pyseer-", tag, ".pheno"), row.names = FALSE, sep = "\t", quote = FALSE)
 
 # pyseer: unitig-caller unitig-c_input.txt
 out_fna <-
   pheno_df[,3]
 
-write.table(out_fna, file = paste0(input_dir, "/data/", tag, "/unitig_c-", tag, ".input"), row.names = FALSE, col.names = FALSE, sep = "\t", quote = FALSE)
+write.table(out_fna, file = paste0(input_dir, tag, "/unitig_c-", tag, ".input"), row.names = FALSE, col.names = FALSE, sep = "\t", quote = FALSE)
 
 
 ## Pruning tree to have only "meningitis" and "sputum" strains, no "extra" phenotype ----
@@ -72,16 +64,16 @@ write.table(out_fna, file = paste0(input_dir, "/data/", tag, "/unitig_c-", tag, 
 full_tree <-
   ape::read.tree(newick_input)
 
-men_spu_tree <-
+strains_tree <-
   ape::keep.tip(full_tree, as.vector(pheno_df[,1]))
 
 # Testing whether tree tips are the requested IDs
 print("Testing whether tree tip labels and database IDs are identical")
 
-sum(! sort(pheno_df[,1]) %in% sort(men_spu_tree$tip.label)) + 
-  sum(! sort(men_spu_tree$tip.label) %in% sort(pheno_df[,1])) == 0
+sum(! sort(pheno_df[,1]) %in% sort(strains_tree$tip.label)) + 
+  sum(! sort(strains_tree$tip.label) %in% sort(pheno_df[,1])) == 0
 
-write.tree(phy = men_spu_tree, file = paste0(input_dir, "/data/", tag, "/", tag, ".tree"))
+write.tree(phy = strains_tree, file = paste0(input_dir, tag, "/", tag, ".tree"))
 
 
 ## Making POUTINE.pseudo.mfa ----
@@ -96,4 +88,4 @@ out_fasta <-
 out_fasta <- 
   paste0(out_fasta, collapse = '\n')
 
-write(x = out_fasta, file = paste0(input_dir, "/data/", tag, "/", tag, ".pseudo.mfa"))
+write(x = out_fasta, file = paste0(input_dir, tag, "/", tag, ".pseudo.mfa"))

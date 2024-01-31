@@ -6,7 +6,7 @@ This pipeline unites four different state-of-the-art GWAS microbial tools.
 It reconciles their results, in order to offer potentially better sensitivity and specificity of genotype-phenotype hits.
 
 
-Our motivation ressembles that of [ensemble learning](https://en.wikipedia.org/wiki/Ensemble_learning) methods.
+Our technique is inspired by [ensemble learning](https://en.wikipedia.org/wiki/Ensemble_learning) methods.
 
 
 Indeed, we acknowledge two assumptions about the four methods:
@@ -19,14 +19,65 @@ Under these two assumptions, the odds of getting false positive and false negati
 
 NB:
 This holds true even if some tools are biased more towards sensitivity (low false negative rate) while others are biased towards specificity (low false positive rate).
-To use an analogy, this would be similar to a cost-efficient medical screening strategy: First, submitting a large population to a *highly sensitive* screening test, then conduct for positive screening test results a *highly specific* diagnostic test to confirm or negate screening results.
+To use an analogy, this would be similar to a cost-efficient medical screening strategy: First, submitting a large population to a *highly sensitive* screening test, then conducting (only for positive screening test results)w a *highly specific* diagnostic test to confirm or negate screening results.
 
 
 ## Installing TiPPeD (TODO)
 
 ## Pipeline design (TODO)
 
+## Docker volumes for input and output
+
+Example commands to launch TiPPeD docker (all paths to be entered by user should be absolute):
+
+```
+#!/bin/bash
+input_folder_path=""
+fastas_folder_path=""
+output_folder_path=""
+time_launch=$(date '+%y-%m-%d_%H:%M')
+
+docker run \
+	-v ${input_folder_path}:/data \
+	-v ${fastas_folder_path}:/fastas \
+	-v ${output_folder_path}:/output \
+	--name "TiPPeD_${time_launch}" \
+	tipped:latest \
+	/scripts/run_TiPPeD.sh # Alternatively '/bin/bash' for a manual launch
+```
+
+We advise 'naive' users not to the *--rm* flag before getting familiar with our pipeline, to allow for exploration of all files in case of errors during the run.
+
+
+Parameters.md contains instructions on expected data formatting.
+The following 'folder tree' lists default names, which can be modified in *Parameters.md*, with the exception of *Parameters.md* itself.
+
+Files are expected to be organised as such:
+
+```
+ input_folder/ ¤
+ ├── Parameters.md \*
+ ├── phenotype.tsv
+ ├── variant_matrix.tsv +
+ ├── variant_map.tsv
+ ├── tree.newick +
+ ├── ref_genome.fa
+ ├── ref_genome.gff
+ └── ref_features.fa
+ fastas_folder/ ¤
+ ├── Strain1.fa +
+ ├── Strain2.fa +
+ ├── ...
+ └── StrainX.fa +
+ output_folder/ ¤
+```
+¤: Folders to be mounted on Docker volumes.
++: Columns in the variant matrix file,
+tip labels in the phylogenetic tree,
+as well as strains' fastas file names should match the strain IDs provided in the first column of *phenotype.tsv*.
+\*: Our scripts expect the file containing all arguments to be named *Parameters.md*. 
+
 ## To do:
 ### Documentation:
-- Toy files to exemplify precisely correct input formats
-- Detailed xplanation of pipeline design in README.md
+- Toy files to exemplify correct input formats.
+- Detailed explanation of pipeline design in README.md.

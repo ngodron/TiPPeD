@@ -23,16 +23,23 @@ This holds true even if some tools are biased more towards sensitivity (low fals
 To use an analogy, this would be similar to a cost-efficient medical screening strategy: First, submitting a large population to a *highly sensitive* screening test, then conducting (only for positive screening test results) a *highly specific* diagnostic test to confirm or negate screening results.
 
 
-## Installing TiPPeD (TODO)
+## Installing TiPPeD
+
+Requires a prior functioning installation of *Docker* and ... that's it!
+
+You can download the archive of the Docker image [here](). #TODO upload .tar on a server.
+
+```
+docker load TiPPeD.tar
+```
 
 ## Pipeline design (TODO)
 
 ## Docker volumes for input and output
 
-Example commands to launch TiPPeD docker (all paths to be entered by user should be absolute):
+Example shell commands to launch TiPPeD docker (all paths to be entered by user should be absolute):
 
 ```
-#!/bin/bash
 input_folder_path=""
 fastas_folder_path=""
 output_folder_path=""
@@ -44,7 +51,8 @@ docker run \
 	-v ${output_folder_path}:/output \
 	--name "TiPPeD_${time_launch}" \
 	tipped:latest \
-	/scripts/run_TiPPeD.sh # Alternatively '/bin/bash' for a manual launch
+	/scripts/run_TiPPeD.sh
+	# Alternatively '/bin/bash' to explore the Docker or launch a run manually.
 ```
 
 We advise 'naive' users not to the *--rm* flag before getting familiar with our pipeline, to allow for exploration of all files in case of errors during the run.

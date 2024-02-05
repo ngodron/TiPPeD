@@ -1,6 +1,11 @@
 #!/bin/bash
 
-source /data/Parameters.md
+if [[ -z "$1" ]]; then
+	params="/data/Parameters.md"
+else
+	params="$1"
+fi
+source $params
 
 tools="/00Docker/tools/"
 output_pyseer="${output}/pyseer/"
@@ -26,7 +31,7 @@ time ${tools}/dbgwas/bin/DBGWAS \
 	-SFF q0.99 \
 	-no-preview \
 	-output ${output}/DBGWAS \
-	-nb-cores ${n_threads}
+	-nb-cores ${n_threads} || exit 21
 
 ##	treeWAS:
 cd /scripts/
@@ -35,7 +40,7 @@ time Rscript ./treeWAS_run_dump.R \
 	${variant_matrix} \
 	${treefile} \
 	${output}/treeWAS \
-	${tag}
+	${tag} || exit 22
 
 
 ##	POUTINE:
@@ -50,7 +55,7 @@ time ./poutine.sh \
 	--out-dir ${output}/POUTINE \
 	--out POUTINE_out \
 	--threads ${n_threads} \
-	--force-overwrite
+	--force-overwrite || exit 23
 
 ##	pyseer:
 
@@ -65,12 +70,12 @@ time unitig-caller \
 	--refs ${data}/unitig-c_ref.txt \
 	--reads ${data}/${tag}/unitig_c-${tag}.input \
 	--out ${data}/${tag}/pyseer-${tag}.k-mers \
-	--threads
-gzip ${data}/${tag}/pyseer-${tag}.k-mers.pyseer
+	--threads || exit 24
+gzip ${data}/${tag}/pyseer-${tag}.k-mers.pyseer || exit 25
 
 # 2. phylogeny_distance.py
 time python3 ${tools}/pyseer/scripts/phylogeny_distance.py \
-	--lmm ${treefile} > ${output_pyseer}/phylogeny-K_${tag}.tsv
+	--lmm ${treefile} > ${output_pyseer}/phylogeny-K_${tag}.tsv || exit 26
 
 # 3. pyseer
 time pyseer \
@@ -79,14 +84,14 @@ time pyseer \
 	--kmers ${data}/${tag}/pyseer-${tag}.k-mers.pyseer.gz \
 	--similarity ${output_pyseer}/phylogeny-K_${tag}.tsv \
 	--output-patterns ${output_pyseer}/${tag}_patterns.txt \
-	--cpu ${n_threads} > ${output_pyseer}/${tag}_kmers.txt
+	--cpu ${n_threads} > ${output_pyseer}/${tag}_kmers.txt || exit 27
 
 # 4. count_patterns.py
 time python3 ${tools}/pyseer/scripts/count_patterns.py \
-	${output_pyseer}/${tag}_patterns.txt 
+	${output_pyseer}/${tag}_patterns.txt  || exit 28
 
 # 5. annotate_hits_py
 time annotate_hits_pyseer \
 	${output_pyseer}/${tag}_kmers.txt \
 	${data}/annot_pyseer_ref.txt \
-	${output_pyseer}/annotated_${tag}_kmers.txt
+	${output_pyseer}/annotated_${tag}_kmers.txt || exit 29

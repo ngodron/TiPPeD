@@ -9,7 +9,7 @@ It reconciles their results, in order to offer potentially better sensitivity an
 Our method is inspired by [ensemble learning](https://en.wikipedia.org/wiki/Ensemble_learning) methods.
 
 
-Indeed, we acknowledge two assumptions about the four methods:
+Indeed, we acknowledge two assumptions about the four GWAS methods:
 - They are informative, in the sense that they can retrieve accurately some association signals, even from complex or _noisy_ phenotypes.
 - They are sufficiently independent between one another.
 
@@ -25,9 +25,11 @@ To use an analogy, this would be similar to a cost-efficient medical screening s
 
 ## Installing TiPPeD
 
-Requires a prior functioning installation of *Docker* and ... that's it!
+Requires a prior functioning installation of *Docker* and ... that should be it!
 
 You can download the archive of the Docker image [here](). #TODO upload .tar on a server.
+
+Then run:
 
 ```
 docker load TiPPeD.tar
@@ -37,29 +39,36 @@ docker load TiPPeD.tar
 
 ## Docker volumes for input and output
 
-Example shell commands to launch TiPPeD docker (all paths to be entered by user should be absolute):
+Example shell script to launch TiPPeD docker (all user-provided paths should be absolute):
 
 ```
+#!/bin/bash
+
 input_folder_path=""
 fastas_folder_path=""
 output_folder_path=""
-time_launch=$(date '+%y-%m-%d_%H:%M')
+parameters_file=""
+date_run=$(date '+%y-%m-%d_%Hh%M')
 
 docker run \
 	-v ${input_folder_path}:/data \
 	-v ${fastas_folder_path}:/fastas \
 	-v ${output_folder_path}:/output \
-	--name "TiPPeD_${time_launch}" \
+	--name "TiPPeD_${date_run}" \
 	tipped:latest \
-	/scripts/run_TiPPeD.sh
-	# Alternatively '/bin/bash' to explore the Docker or launch a run manually.
+	/scripts/run_TiPPeD.sh ${parameters_file}
+	# Alternatively 'run -it [-v options] tipped:latest /bin/bash' to explore the Docker, or launch a manual run.
 ```
 
 We advise 'naive' users not to the *--rm* flag before getting familiar with our pipeline, to allow for exploration of all files in case of errors during the run.
 
 
 Parameters.md contains instructions on expected data formatting.
-The following 'folder tree' lists default names, which can be modified in *Parameters.md*, with the exception of *Parameters.md* itself.
+
+The following 'folder tree' lists default names, which can be modified in the parameters file (*Parameters.md* by default).
+A custom path to parameters file (relative to the Docker's filesystem) can be given as an optional argument to run_TiPPeD.sh.
+
+Strain IDs should be consistent between phenotype, variants and tree files.
 
 Files are expected to be organised as such:
 

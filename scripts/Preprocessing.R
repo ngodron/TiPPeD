@@ -68,10 +68,12 @@ strains_tree <-
   ape::keep.tip(full_tree, as.vector(pheno_df[,1]))
 
 # Testing whether tree tips are the requested IDs
-print("Testing whether tree tip labels and database IDs are identical")
+print("Testing whether tree tip labels and phenotype IDs are identical")
 
-sum(! sort(pheno_df[,1]) %in% sort(strains_tree$tip.label)) + 
+tree_ID_test <- sum(! sort(pheno_df[,1]) %in% sort(strains_tree$tip.label)) + 
   sum(! sort(strains_tree$tip.label) %in% sort(pheno_df[,1])) == 0
+print(tree_ID_test)
+if (! tree_ID_test) stop("Error: IDs are not identical between phenotype and tree files.")
 
 write.tree(phy = strains_tree, file = paste0(input_dir, tag, "/", tag, ".tree"))
 

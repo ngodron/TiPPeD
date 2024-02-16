@@ -77,16 +77,10 @@ pyseer_df <-
 pyseer_df <- 
   pyseer_df[order(pyseer_df$lrt_pvalue), ] # Sorting by ascending lrt_pvalue
 
-pyseer_df <- 
-  pyseer_df |>
-  mutate(kmer_rank = base::rank(x = pyseer_df$lrt_pvalue, ties.method = "average")) # Indexing kmers by rank
-
-
-# pyseer_df$gene <-
-  # pyseer_df$annot
 ##
 all_genes <- str_split(string = pyseer_df$annot, pattern = ':|;')
-pyseer_df$gene <- sapply(all_genes, function(x) x[[3]]) # 3 is first annot, check what this ;;; bs is
+# from pyseer doc: "Chromosome:pos-pos;upstream;in;downstream" 4 is "in"
+pyseer_df$gene <- sapply(all_genes, function(x) x[[4]]) 
 pyseer_df$bounds <- sapply(all_genes, function(x) x[[2]])
 
 # keep the best k-mer per gene

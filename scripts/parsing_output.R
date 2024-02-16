@@ -9,7 +9,6 @@ Arguments <-
 output_dir = Arguments[1]
 tag = Arguments[2]
 GRanges_dump_file = Arguments[3]
-map_file = Arguments[4]
 
 GRanges_ref <- source(GRanges_dump_file)
 GRanges_ref <- GRanges_ref$value

@@ -8,13 +8,13 @@ fi
 source $params
 
 tools="/00Docker/tools/"
-output_pyseer="${output}/pyseer/"
+output_pyseer="${output_folder}/pyseer/"
 
 treefile="${input_folder}/${tag}/${tag}.tree"
 # Overwriting user-given treefile with preprocessed newick containing only tips from phenotype_tsv.
 
-mkdir -p ${output}
-mkdir -p ${output}/treeWAS
+mkdir -p ${output_folder}
+mkdir -p ${output_folder}/treeWAS
 mkdir -p ${output_pyseer}
 
 # General intermediate file format : ("TOOL"-)"TAG"."FILE_TYPE"
@@ -22,37 +22,37 @@ mkdir -p ${output_pyseer}
 ##	DBGWAS:
 
 export OPENSSL_CONF=/etc/ssl/
-rm -rf ${output}/DBGWAS # To do: add testing condition for existing output and warning message.
-cd ${output}
+rm -rf ${output_folder}/DBGWAS # To do: add testing condition for existing output and warning message.
+cd ${output_folder}
 time ${tools}/dbgwas/bin/DBGWAS \
-	-strains ${data}/${tag}/pheno/DBGWAS-${tag}.pheno \
+	-strains ${input_folder}/${tag}/pheno/DBGWAS-${tag}.pheno \
 	-newick ${treefile} \
 	-nc-db ${ref_feat_fasta} \
 	-SFF q0.99 \
 	-no-preview \
-	-output ${output}/DBGWAS \
+	-output ${output_folder}/DBGWAS \
 	-nb-cores ${n_threads} || exit 21
 
-##	treeWAS:
+#	treeWAS:
 cd /scripts/
 time Rscript ./treeWAS_run_dump.R \
-	${data}/${tag}/pheno/treeWAS-${tag}.pheno \
+	${input_folder}/${tag}/pheno/treeWAS-${tag}.pheno \
 	${variant_matrix} \
 	${treefile} \
-	${output}/treeWAS \
+	${output_folder}/treeWAS \
 	${tag} || exit 22
 
 
-##	POUTINE:
+#	POUTINE:
 
 cd ${tools}/POUTINE
 
 time ./poutine.sh \
-	--fasta ${data}/${tag}/${tag}.pseudo.mfa \
-	--phenos ${data}/${tag}/pheno/POUTINE-${tag}.pheno \
+	--fasta ${input_folder}/${tag}/${tag}.pseudo.mfa \
+	--phenos ${input_folder}/${tag}/pheno/POUTINE-${tag}.pheno \
 	--tree ${treefile} \
 	--map ${variant_map} \
-	--out-dir ${output}/POUTINE \
+	--out-dir ${output_folder}/POUTINE \
 	--out POUTINE_out \
 	--threads ${n_threads} \
 	--force-overwrite || exit 23
@@ -61,17 +61,17 @@ time ./poutine.sh \
 
 eval "$(/root/miniconda3/bin/conda shell.bash hook)"
 
-echo ${ref_feat_fasta} > ${data}/unitig-c_ref.txt
-echo -e "${ref_fasta}\t${ref_gff}\tref" > ${data}/annot_pyseer_ref.txt
+echo ${ref_feat_fasta} > ${input_folder}/unitig-c_ref.txt
+echo -e "${ref_fasta}\t${ref_gff}\tref" > ${input_folder}/annot_pyseer_ref.txt
 
 # 1. unitig-caller + gzip
 time unitig-caller \
 	--call \
-	--refs ${data}/unitig-c_ref.txt \
-	--reads ${data}/${tag}/unitig_c-${tag}.input \
-	--out ${data}/${tag}/pyseer-${tag}.k-mers \
-	--threads || exit 24
-gzip ${data}/${tag}/pyseer-${tag}.k-mers.pyseer || exit 25
+	--refs ${input_folder}/unitig-c_ref.txt \
+	--reads ${input_folder}/${tag}/unitig_c-${tag}.input \
+	--out ${input_folder}/${tag}/pyseer-${tag}.k-mers \
+	--threads ${n_threads} || exit 24
+gzip ${input_folder}/${tag}/pyseer-${tag}.k-mers.pyseer || exit 25
 
 # 2. phylogeny_distance.py
 time python3 ${tools}/pyseer/scripts/phylogeny_distance.py \
@@ -80,8 +80,8 @@ time python3 ${tools}/pyseer/scripts/phylogeny_distance.py \
 # 3. pyseer
 time pyseer \
 	--lmm \
-	--phenotypes ${data}/${tag}/pheno/pyseer-${tag}.pheno \
-	--kmers ${data}/${tag}/pyseer-${tag}.k-mers.pyseer.gz \
+	--phenotypes ${input_folder}/${tag}/pheno/pyseer-${tag}.pheno \
+	--kmers ${input_folder}/${tag}/pyseer-${tag}.k-mers.pyseer.gz \
 	--similarity ${output_pyseer}/phylogeny-K_${tag}.tsv \
 	--output-patterns ${output_pyseer}/${tag}_patterns.txt \
 	--cpu ${n_threads} > ${output_pyseer}/${tag}_kmers.txt || exit 27
@@ -93,5 +93,5 @@ time python3 ${tools}/pyseer/scripts/count_patterns.py \
 # 5. annotate_hits_py
 time annotate_hits_pyseer \
 	${output_pyseer}/${tag}_kmers.txt \
-	${data}/annot_pyseer_ref.txt \
+	${input_folder}/annot_pyseer_ref.txt \
 	${output_pyseer}/annotated_${tag}_kmers.txt || exit 29

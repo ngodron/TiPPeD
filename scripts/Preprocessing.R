@@ -11,7 +11,7 @@ Arguments <-
 
 input_dir <- Arguments[1]
 pheno_input <- Arguments[2]
-snp_input <- Arguments[3]
+variant_input <- Arguments[3]
 newick_input <- Arguments[4]
 fastas_input <- Arguments[5]
 tag <- Arguments[6]
@@ -77,11 +77,28 @@ if (! tree_ID_test) stop("Error: IDs are not identical between phenotype and tre
 
 write.tree(phy = strains_tree, file = paste0(input_dir, tag, "/", tag, ".tree"))
 
+## Processing variant matrix ----
+
+variant_matrix <-
+  read.csv(variant_input, row.names = 1, sep = "\t", header=TRUE)
+
+variant_matrix <-
+  variant_matrix[rownames(variant_matrix) %in% pheno_df[,1],] # Selecting rows according to phenotype file
+
+print(head(pheno_df))
+
+# Selecting only variants, as Presence/Absence of non-core genes is not usable by k-mer dependent tools (pyseer & DBGWAS)
+### TO DO: No overwrite of original variant matrix ----
+write.table(x = variant_matrix,
+            file = paste0(input_dir, tag, "/", tag, "_variants.tsv"),
+            quote = FALSE,
+            sep = "\t")
+
 
 ## Making POUTINE.pseudo.mfa ----
-print("A stands for absence and T for presence of SNP")
+print("A stands for absence and T for presence of variant")
 out_fasta <-
-  data.frame(rownames(SNPs), SNPs)
+  data.frame(rownames(variant_matrix), variant_matrix)
 # rownames are not kept by apply() and need to be recovered this way.
 
 out_fasta <-

@@ -35,7 +35,8 @@ newick_tree <- ape::read.tree(newick_input)
 
 SNPs <- read.csv(snp_input,
                  row.names = 1,
-                 header=TRUE)
+                 header=TRUE,
+                 sep="\t")
 
 print("Checking names are consistent between pheno and tree objects")
 

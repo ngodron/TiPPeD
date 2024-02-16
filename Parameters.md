@@ -50,7 +50,7 @@ output_folder="/output/"
 log="${output_folder}log"
 
 ###### Identifier for the run.
-tag="TiPPeD"
+tag="TiPPeD_$(date +%Y_%m_%d)_$(echo $RANDOM)"
 
 ## GWAS parameters (Work in progress: To be implemented!)
 ###### MAF=1 # Optional, minor allele frequency filter for variants

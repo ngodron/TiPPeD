@@ -59,6 +59,8 @@ time ./poutine.sh \
 
 ##	pyseer:
 
+cd ${output_pyseer}
+
 eval "$(/root/miniconda3/bin/conda shell.bash hook)"
 
 echo ${ref_feat_fasta} > ${input_folder}/unitig-c_ref.txt
@@ -71,6 +73,7 @@ time unitig-caller \
 	--reads ${input_folder}/${tag}/unitig_c-${tag}.input \
 	--out ${input_folder}/${tag}/pyseer-${tag}.k-mers \
 	--threads ${n_threads} || exit 24
+
 gzip ${input_folder}/${tag}/pyseer-${tag}.k-mers.pyseer || exit 25
 
 # 2. phylogeny_distance.py

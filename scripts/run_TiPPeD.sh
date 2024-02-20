@@ -4,11 +4,13 @@
 # the pre-processing, 4 GWAS tools, and subsequent parsing and consensus reconciliation scripts.
 
 if [[ -z "$1" ]]; then
-	params="/data/Parameters.md"
+	params="/scripts/Parameters.md"
 else
 	params="$1"
 fi
 source $params
+echo "Tag is ${tag}"
+
 # WIP: Test that parameters are properly formated and point to existing files.
 
 mkdir -p ${input_folder}/${tag}/pheno/
@@ -18,12 +20,12 @@ mkdir -p ${output_folder}/log/
 printf '\n\n\nPre-processing: phenotype and variant matrices, phylogenetic tree.\n\n'
 time Rscript /scripts/Preprocessing.R \
 	${input_folder} \
-	${phenotype_tsv} \
+	${phenotype} \
 	${variant_matrix} \
 	${treefile} \
 	${fastas_folder} \
 	${tag} \
-	"${output_folder}/log/" || exit 10
+	${log} || exit 10
 
 
 printf '\n\n\nRunning GWAS tools:\n\n'

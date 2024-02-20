@@ -6,7 +6,9 @@ library("glue")
 
 Arguments <-
   commandArgs(trailingOnly = TRUE)
+print(Arguments)
 
+if (length(Arguments) < 7) stop("Not enough arguments given !")
 ## Arguments: Defining file paths and tag (= suffix) ----
 
 input_dir <- Arguments[1]

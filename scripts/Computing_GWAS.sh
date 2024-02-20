@@ -1,7 +1,7 @@
 #!/bin/bash
 
 if [[ -z "$1" ]]; then
-	params="/data/Parameters.md"
+	params="/scripts/Parameters.md"
 else
 	params="$1"
 fi
@@ -21,41 +21,43 @@ mkdir -p ${output_pyseer}
 
 ##	DBGWAS:
 
-# export OPENSSL_CONF=/etc/ssl/
-# rm -rf ${output_folder}/DBGWAS # To do: add testing condition for existing output and warning message.
-# cd ${output_folder}
-# time ${tools}/dbgwas/bin/DBGWAS \
-# 	-strains ${input_folder}/${tag}/pheno/DBGWAS-${tag}.pheno \
-# 	-newick ${treefile} \
-# 	-nc-db ${ref_feat_fasta} \
-# 	-SFF q0.99 \
-# 	-no-preview \
-# 	-output ${output_folder}/DBGWAS \
-# 	-nb-cores ${n_threads} || exit 21
+export OPENSSL_CONF=/etc/ssl/
+rm -rf ${output_folder}/DBGWAS # To do: add testing condition for existing output and warning message.
+cd ${output_folder}
+time ${tools}/dbgwas/bin/DBGWAS \
+	-strains ${input_folder}/${tag}/pheno/DBGWAS-${tag}.pheno \
+	-newick ${treefile} \
+	-nc-db ${ref_feat_fasta} \
+	-SFF q0.99 \
+	-no-preview \
+	-output ${output_folder}/DBGWAS \
+	-nb-cores ${n_threads} || exit 21
 
-#	treeWAS:
-# cd /scripts/
-# time Rscript ./treeWAS_run_dump.R \
-# 	${input_folder}/${tag}/pheno/treeWAS-${tag}.pheno \
-# 	${variant_matrix} \
-# 	${treefile} \
-# 	${output_folder}/treeWAS \
-# 	${tag} || exit 22
+##	treeWAS:
+
+cd /scripts/
+
+time Rscript ./treeWAS_run_dump.R \
+	${input_folder}/${tag}/pheno/treeWAS-${tag}.pheno \
+	${variant_matrix} \
+	${treefile} \
+	${output_folder}/treeWAS \
+	${tag} || exit 22
 
 
-#	POUTINE:
+##	POUTINE:
 
-# cd ${tools}/POUTINE
+cd ${tools}/POUTINE
 
-# time ./poutine.sh \
-# 	--fasta ${input_folder}/${tag}/${tag}.pseudo.mfa \
-# 	--phenos ${input_folder}/${tag}/pheno/POUTINE-${tag}.pheno \
-# 	--tree ${treefile} \
-# 	--map ${variant_map} \
-# 	--out-dir ${output_folder}/POUTINE \
-# 	--out POUTINE_out \
-# 	--threads ${n_threads} \
-# 	--force-overwrite || exit 23
+time ./poutine.sh \
+	--fasta ${input_folder}/${tag}/${tag}.pseudo.mfa \
+	--phenos ${input_folder}/${tag}/pheno/POUTINE-${tag}.pheno \
+	--tree ${treefile} \
+	--map ${variant_map} \
+	--out-dir ${output_folder}/POUTINE \
+	--out POUTINE_out \
+	--threads ${n_threads} \
+	--force-overwrite || exit 23
 
 ##	pyseer:
 

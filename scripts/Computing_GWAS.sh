@@ -1,10 +1,10 @@
 #!/bin/bash
 
 
-params=$2
+params=$1
 source $params
 # Potentially overwriting tag
-tag=$1
+tag=$2
 
 tools="/00Docker/tools/"
 output_pyseer="${output_folder}/pyseer/"

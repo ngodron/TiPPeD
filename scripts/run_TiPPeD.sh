@@ -21,14 +21,16 @@ mkdir -p ${output_folder}/log/
 
 
 printf '\n\n\n°°°°°°°°Pre-processing: phenotype and variant matrices, phylogenetic tree.°°°°°°°°\n\n'
-time Rscript /scripts/Preprocessing.R \
+time Rscript "/scripts/Preprocessing.R" \
 	${input_folder} \
 	${phenotype} \
 	${variant_matrix} \
 	${treefile} \
 	${fastas_folder} \
 	${tag} \
-	${log} || printf "\n\n¤¤¤¤ Error 10: Preprocessing.R script failed!\n  (Non-zero exit code) ¤¤¤¤\n" && exit 10
+	${log} 
+	# || \
+	# echo "\n\n¤¤¤¤ Error 10: Preprocessing.R script failed!\n  (Non-zero exit code) ¤¤¤¤\n" 2>&1 && exit 10
 
 
 printf '\n\n\n°°°°°°°°Running GWAS tools.°°°°°°°°\n\n'

@@ -50,7 +50,8 @@ output_folder="/output/"
 log="${output_folder}log"
 
 ###### Identifier for the run.
-tag="string_without_spaces"
+tag="TiPPeD"
+
 ## GWAS parameters (Work in progress: To be implemented!)
 ###### MAF=1 # Optional, minor allele frequency filter for variants
 

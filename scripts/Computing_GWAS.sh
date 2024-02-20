@@ -1,11 +1,10 @@
 #!/bin/bash
 
-if [[ -z "$1" ]]; then
-	params="/scripts/Parameters.md"
-else
-	params="$1"
-fi
+
+params=$2
 source $params
+# Potentially overwriting tag
+tag=$1
 
 tools="/00Docker/tools/"
 output_pyseer="${output_folder}/pyseer/"
@@ -31,7 +30,7 @@ time ${tools}/dbgwas/bin/DBGWAS \
 	-SFF q0.99 \
 	-no-preview \
 	-output ${output_folder}/DBGWAS \
-	-nb-cores ${n_threads} || exit 21
+	-nb-cores ${n_threads} || printf "\n\n¤¤¤¤ Error 21: Running DBGWAS failed!\n  (Non-zero exit code) ¤¤¤¤\n\n\n" && exit 21
 
 ##	treeWAS:
 
@@ -42,7 +41,7 @@ time Rscript ./treeWAS_run_dump.R \
 	${variant_matrix} \
 	${treefile} \
 	${output_folder}/treeWAS \
-	${tag} || exit 22
+	${tag} || printf "\n\n¤¤¤¤ Error 22: Running treeWAS failed!\n  (Non-zero exit code) ¤¤¤¤\n\n\n" && exit 22
 
 
 ##	POUTINE:
@@ -57,7 +56,7 @@ time ./poutine.sh \
 	--out-dir ${output_folder}/POUTINE \
 	--out POUTINE_out \
 	--threads ${n_threads} \
-	--force-overwrite || exit 23
+	--force-overwrite || printf "\n\n¤¤¤¤ Error 23: Running POUTINE failed!\n  (Non-zero exit code) ¤¤¤¤\n\n\n" && exit 23
 
 ##	pyseer:
 
@@ -68,23 +67,24 @@ eval "$(/root/miniconda3/bin/conda shell.bash hook)"
 echo ${ref_feat_fasta} > ${input_folder}/unitig-c_ref.txt
 echo -e "${ref_fasta}\t${ref_gff}\tref" > ${input_folder}/annot_pyseer_ref.txt
 
-# 1. unitig-caller + gzip
+# 1. unitig-caller
 echo '§§§§ pyseer -- Unitig Caller'
 time unitig-caller \
 	--call \
 	--refs ${input_folder}/unitig-c_ref.txt \
 	--reads ${input_folder}/${tag}/unitig_c-${tag}.input \
 	--out ${input_folder}/${tag}/pyseer-${tag}.k-mers \
-	--threads ${n_threads} || exit 24
+	--threads ${n_threads} || printf "\n\n¤¤¤¤ Error 24: unitig-caller (pyseer step 1) failed!\n  (Non-zero exit code) ¤¤¤¤\n\n\n" && exit 24
 
-gzip ${input_folder}/${tag}/pyseer-${tag}.k-mers.pyseer || exit 25
+# 2. gzip
+gzip ${input_folder}/${tag}/pyseer-${tag}.k-mers.pyseer || printf "\n\n¤¤¤¤ Error 25: gzip of pyseer k-mers (pyseer step 2) failed!\n  (Non-zero exit code) ¤¤¤¤\n\n\n" && exit 25
 
-# 2. phylogeny_distance.py
+# 3. phylogeny_distance.py
 echo '§§§§ pyseer -- Phylogeny'
 time python3 ${tools}/pyseer/scripts/phylogeny_distance.py \
-	--lmm ${treefile} > ${output_pyseer}/phylogeny-K_${tag}.tsv || exit 26
+	--lmm ${treefile} > ${output_pyseer}/phylogeny-K_${tag}.tsv || printf "\n\n¤¤¤¤ Error 26: phylogeny_distance.py (pyseer step 3) failed!\n  (Non-zero exit code) ¤¤¤¤\n\n\n" && exit 26
 
-# 3. pyseer
+# 4. pyseer
 echo '§§§§ pyseer -- GWAS'
 time pyseer \
 	--lmm \
@@ -92,16 +92,12 @@ time pyseer \
 	--kmers ${input_folder}/${tag}/pyseer-${tag}.k-mers.pyseer.gz \
 	--similarity ${output_pyseer}/phylogeny-K_${tag}.tsv \
 	--output-patterns ${output_pyseer}/${tag}_patterns.txt \
-	--cpu ${n_threads} > ${output_pyseer}/${tag}_kmers.txt || exit 27
+	--cpu ${n_threads} > ${output_pyseer}/${tag}_kmers.txt || printf "\n\n¤¤¤¤ Error 27: pyseer LMM computation (pyseer step 4) failed!\n  (Non-zero exit code) ¤¤¤¤\n\n\n" && exit 27
 
-# 4. count_patterns.py
-echo '§§§§ pyseer -- Count Patterns'
-time python3 ${tools}/pyseer/scripts/count_patterns.py \
-	${output_pyseer}/${tag}_patterns.txt  || exit 28
 
 # 5. annotate_hits_py
 echo '§§§§ pyseer -- Annotate Hits'
 time annotate_hits_pyseer \
 	${output_pyseer}/${tag}_kmers.txt \
 	${input_folder}/annot_pyseer_ref.txt \
-	${output_pyseer}/annotated_${tag}_kmers.txt || exit 29
+	${output_pyseer}/annotated_${tag}_kmers.txt || printf "\n\n¤¤¤¤ Error 28: pyseer annotation (pyseer step 5) failed!\n  (Non-zero exit code) ¤¤¤¤\n\n\n" && exit 28

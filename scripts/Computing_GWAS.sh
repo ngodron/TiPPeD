@@ -29,7 +29,8 @@ time ${tools}/dbgwas/bin/DBGWAS \
 	-SFF q0.99 \
 	-no-preview \
 	-output ${output_folder}/DBGWAS \
-	-nb-cores ${n_threads} || printf "\n\n¤¤¤¤ Error 21: Running DBGWAS failed!\n  (Non-zero exit code) ¤¤¤¤\n\n\n" && exit 21
+	-nb-cores ${n_threads}
+echo "DBGWAS exit status: ${?}"
 
 ##	treeWAS:
 printf '\n\n\n*.*.*.*.*.*.*.*. Running treeWAS .*.*.*.*.*.*.*.*.\n\n'
@@ -40,8 +41,8 @@ time Rscript ./treeWAS_run_dump.R \
 	${variant_matrix} \
 	${treefile} \
 	${output_folder}/treeWAS \
-	${tag} || printf "\n\n¤¤¤¤ Error 22: Running treeWAS failed!\n  (Non-zero exit code) ¤¤¤¤\n\n\n" && exit 22
-
+	${tag}
+echo "treeWAS exit status: ${?}"
 
 ##	POUTINE:
 
@@ -55,7 +56,8 @@ time ./poutine.sh \
 	--out-dir ${output_folder}/POUTINE \
 	--out POUTINE_out \
 	--threads ${n_threads} \
-	--force-overwrite || printf "\n\n¤¤¤¤ Error 23: Running POUTINE failed!\n  (Non-zero exit code) ¤¤¤¤\n\n\n" && exit 23
+	--force-overwrite 
+echo "POUTINE exit status: ${?}"
 
 ##	pyseer:
 
@@ -73,15 +75,16 @@ time unitig-caller \
 	--refs ${input_folder}/unitig-c_ref.txt \
 	--reads ${input_folder}/${tag}/unitig_c-${tag}.input \
 	--out ${input_folder}/${tag}/pyseer-${tag}.k-mers \
-	--threads ${n_threads} || printf "\n\n¤¤¤¤ Error 24: unitig-caller (pyseer step 1) failed!\n  (Non-zero exit code) ¤¤¤¤\n\n\n" && exit 24
-
+	--threads ${n_threads} 
+echo "pyseer -- Unitig Caller exit status: ${?}"
 # 2. gzip
-gzip ${input_folder}/${tag}/pyseer-${tag}.k-mers.pyseer || printf "\n\n¤¤¤¤ Error 25: gzip of pyseer k-mers (pyseer step 2) failed!\n  (Non-zero exit code) ¤¤¤¤\n\n\n" && exit 25
+gzip ${input_folder}/${tag}/pyseer-${tag}.k-mers.pyseer 
 
 # 3. phylogeny_distance.py
 echo '§§§§ pyseer -- Phylogeny'
 time python3 ${tools}/pyseer/scripts/phylogeny_distance.py \
-	--lmm ${treefile} > ${output_pyseer}/phylogeny-K_${tag}.tsv || printf "\n\n¤¤¤¤ Error 26: phylogeny_distance.py (pyseer step 3) failed!\n  (Non-zero exit code) ¤¤¤¤\n\n\n" && exit 26
+	--lmm ${treefile} > ${output_pyseer}/phylogeny-K_${tag}.tsv 
+echo "pyseer -- Phylogeny exit status: ${?}"
 
 # 4. pyseer
 echo '§§§§ pyseer -- GWAS'
@@ -91,12 +94,13 @@ time pyseer \
 	--kmers ${input_folder}/${tag}/pyseer-${tag}.k-mers.pyseer.gz \
 	--similarity ${output_pyseer}/phylogeny-K_${tag}.tsv \
 	--output-patterns ${output_pyseer}/${tag}_patterns.txt \
-	--cpu ${n_threads} > ${output_pyseer}/${tag}_kmers.txt || printf "\n\n¤¤¤¤ Error 27: pyseer LMM computation (pyseer step 4) failed!\n  (Non-zero exit code) ¤¤¤¤\n\n\n" && exit 27
-
+	--cpu ${n_threads} > ${output_pyseer}/${tag}_kmers.txt 
+echo "pyseer -- GWAS exit status: ${?}"
 
 # 5. annotate_hits_py
 echo '§§§§ pyseer -- Annotate Hits'
 time annotate_hits_pyseer \
 	${output_pyseer}/${tag}_kmers.txt \
 	${input_folder}/annot_pyseer_ref.txt \
-	${output_pyseer}/annotated_${tag}_kmers.txt || printf "\n\n¤¤¤¤ Error 28: pyseer annotation (pyseer step 5) failed!\n  (Non-zero exit code) ¤¤¤¤\n\n\n" && exit 28
+	${output_pyseer}/annotated_${tag}_kmers.txt
+echo "pyseer -- Annotate Hits exit status: ${?}"

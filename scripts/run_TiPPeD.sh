@@ -30,8 +30,7 @@ time Rscript "/scripts/Preprocessing.R" \
 	${fastas_folder} \
 	${tag} \
 	${log} 
-	# || \
-	# echo "\n\n¤¤¤¤ Error 10: Preprocessing.R script failed!\n  (Non-zero exit code) ¤¤¤¤\n" 2>&1 && exit 10
+	
 
 
 printf '\n\n\n*.*.*.*.*.*.*.*.Running GWAS tools.*.*.*.*.*.*.*.*.\n\n'
@@ -45,7 +44,7 @@ printf '\n\n\n*.*.*.*.*.*.*.*.Building GRanges object from reference genome GFF.
 time Rscript /scripts/GRanges.R \
 	${input_folder} \
 	${ref_gff} \
-	"${input_folder}/GRanges.dump" || printf "\n\n¤¤¤¤ Error 30: GRanges.R script failed!\n  (Non-zero exit code) ¤¤¤¤\n" && exit 30
+	"${input_folder}/GRanges.dump" 
 
 
 ##### To do from here
@@ -54,7 +53,7 @@ printf '\n\n\n*.*.*.*.*.*.*.*.Parsing GWAS outputs.*.*.*.*.*.*.*.*.\n\n'
 time Rscript /scripts/Parsing_output.R \
 	${output_folder} \
 	${tag} \
-	"${input_folder}/GRanges.dump" || printf "\n\n¤¤¤¤ Error 40: Parsing_output.R script failed!\n  (Non-zero exit code) ¤¤¤¤\n" && exit 40
+	"${input_folder}/GRanges.dump" 
 
 printf '\n\n\n*.*.*.*.*.*.*.*.Ranking genes using parsed results.*.*.*.*.*.*.*.*.\n\n'
-time Rscript /scripts/Ranking_parsed.R || printf "\n\n¤¤¤¤ Error 50: Ranking_parsed.R script failed!\n  (Non-zero exit code) ¤¤¤¤\n" && exit 50 #### PASS ARGUMENTS TO SCRIPT HERE
+time Rscript /scripts/Ranking_parsed.R 

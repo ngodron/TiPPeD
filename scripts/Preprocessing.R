@@ -98,7 +98,7 @@ write.table(x = variant_matrix,
 
 
 ## Making POUTINE.pseudo.mfa ----
-print("A stands for absence and T for presence of variant")
+cat("A stands for absence and T for presence of variant\n")
 out_fasta <-
   data.frame(rownames(variant_matrix), variant_matrix)
 # rownames are not kept by apply() and need to be recovered this way.

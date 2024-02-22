@@ -3,7 +3,6 @@
 
 params=$1
 source $params
-# Potentially overwriting tag
 tag=$2
 
 tools="/00Docker/tools/"
@@ -19,7 +18,7 @@ mkdir -p ${output_pyseer}
 # General intermediate file format : ("TOOL"-)"TAG"."FILE_TYPE"
 
 ##	DBGWAS:
-
+printf '\n\n\n*.*.*.*.*.*.*.*. Running DBGWAS .*.*.*.*.*.*.*.*.\n\n'
 export OPENSSL_CONF=/etc/ssl/
 rm -rf ${output_folder}/DBGWAS # To do: add testing condition for existing output and warning message.
 cd ${output_folder}
@@ -33,7 +32,7 @@ time ${tools}/dbgwas/bin/DBGWAS \
 	-nb-cores ${n_threads} || printf "\n\n¤¤¤¤ Error 21: Running DBGWAS failed!\n  (Non-zero exit code) ¤¤¤¤\n\n\n" && exit 21
 
 ##	treeWAS:
-
+printf '\n\n\n*.*.*.*.*.*.*.*. Running treeWAS .*.*.*.*.*.*.*.*.\n\n'
 cd /scripts/
 
 time Rscript ./treeWAS_run_dump.R \
@@ -47,7 +46,7 @@ time Rscript ./treeWAS_run_dump.R \
 ##	POUTINE:
 
 cd ${tools}/POUTINE
-
+printf '\n\n\n*.*.*.*.*.*.*.*. Running POUTINE .*.*.*.*.*.*.*.*.\n\n'
 time ./poutine.sh \
 	--fasta ${input_folder}/${tag}/${tag}.pseudo.mfa \
 	--phenos ${input_folder}/${tag}/pheno/POUTINE-${tag}.pheno \
@@ -61,7 +60,7 @@ time ./poutine.sh \
 ##	pyseer:
 
 cd ${output_pyseer}
-
+printf '\n\n\n*.*.*.*.*.*.*.*. Running pyseer .*.*.*.*.*.*.*.*.\n\n'
 eval "$(/root/miniconda3/bin/conda shell.bash hook)"
 
 echo ${ref_feat_fasta} > ${input_folder}/unitig-c_ref.txt

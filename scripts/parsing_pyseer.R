@@ -1,23 +1,15 @@
-parsing_pyseer <- function(output_dir, 
-                           run_tag, 
-                           GRanges_ref) {
+parsing_pyseer <- function(pyseer_df, GRanges_ref) {
   
-# Parsing GRanges_ref ----
-GRanges_ref <- GRanges_ref$value
+
 GRanges_seqname <- as.character(seqnames(GRanges_ref))[[1]]
 
 ### Parsing pyseer results ----
-inputfile <- paste0(output_dir, run_tag,"/pyseer/annotated_",run_tag,"_kmers.txt")
-
 # At the moment two issues when running as a function:^
 # - impossible to retrieve "problems()" info column 
 # - no column renaming of pyseer_out
-#parsing_pyseer <- function(inputfile, outputfile) {
+
 pyseer_col_types <-
   c('c',rep('d', 6), 'c')
-
-pyseer_df <- 
-  read_tsv(file = inputfile, col_names = FALSE, col_types = pyseer_col_types)
 
 pyseer_names <-
   c("variant", "af", "filter_pvalue", "lrt_pvalue", "beta", "beta_stderr", "variant_h2", "notes_annotation")

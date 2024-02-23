@@ -35,7 +35,7 @@ pheno_df <-
   read.csv(file = pheno_input, sep = '\t', header = TRUE)
 
 pheno_df[3] <-
-  lapply(pheno_df[1], FUN = function(x) paste0(fastas_input, x,"/", x,".fna"))
+  lapply(pheno_df[1], FUN = function(x) paste0(fastas_input, "/", x,".fna"))
 
 # Output list of IDs
 write.table(pheno_df[1], file = paste0(log_folder, "/", tag, "_IDs.list"), row.names = FALSE, col.names = FALSE, quote = FALSE)

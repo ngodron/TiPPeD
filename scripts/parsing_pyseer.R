@@ -1,34 +1,13 @@
-library("tidyverse")
-library("GenomicRanges")
-
-#General parsing script, used after running tools in Docker and before Interpreting_parsed.R
-
-# Arguments ----
-Arguments <-
-  commandArgs(trailingOnly = TRUE)
-
-output_dir = Arguments[1]
-tag = Arguments[2]
-GRanges_dump_file = Arguments[3]
-map_file = Arguments[4]
-
-# Testing arguments ----
-output_dir <- "output/without_spaces/"
-tag <- "without_spaces"
-GRanges_dump_file <- "../GWAS_Auto/231120_GWAS_594/Xtra-One_Time_Things/GRanges_H37Rv_inter.dump"
-map_file <- paste0("../GWAS_Auto/231120_GWAS_594/data/2023-11-20.pseudo.map")
-
-# Reading input files ----
-GRanges_ref <- source(GRanges_dump_file)
+parsing_pyseer <- function(output_dir, 
+                           run_tag, 
+                           GRanges_ref) {
+  
+# Parsing GRanges_ref ----
 GRanges_ref <- GRanges_ref$value
-
 GRanges_seqname <- as.character(seqnames(GRanges_ref))[[1]]
-map_positions <- read.table(map_file)[, 2]
 
 ### Parsing pyseer results ----
-inputfile <- paste0(output_dir, tag,"/pyseer/annotated_",tag,"_kmers.txt")
-outputfile <- paste0(output_dir, tag,"/pyseer/parsed_pyseer.tsv")
-
+inputfile <- paste0(output_dir, run_tag,"/pyseer/annotated_",run_tag,"_kmers.txt")
 
 # At the moment two issues when running as a function:^
 # - impossible to retrieve "problems()" info column 
@@ -94,12 +73,5 @@ pyseer_df |>
 
 names(pyseer_df_out) <- c('Feature', 'Pvalue', 'Tool')
 
-write_tsv(x = pyseer, file = '')
-##
-
-
-
-
-  mutate(Tool = "pyseer") |> 
-  select(gene, lrt_pvalue, ) |> 
-
+return(pyseer_df_out)
+}

@@ -5,15 +5,15 @@
 
 
 if [[ -z "$1" ]]; then
-	exit 1
+	printf 'The first argument "TAG" is mandatory\n'
+	exit 666
 else 
   tag=$1
-fi 
-
+fi
 echo "Tag is ${tag}"
 
 if [[ -z "$2" ]]; then
-	echo "Using default parameters"
+	printf "Using default parameters"
 	params="/scripts/Parameters.md"
 else
 	params="$2"
@@ -61,10 +61,10 @@ time Rscript /scripts/GRanges.R \
 ##### To do from here
 
 printf '\n\n\n*.*.*.*.*.*.*.*.Parsing GWAS outputs.*.*.*.*.*.*.*.*.\n\n'
-time Rscript /scripts/Parsing_output.R \
+time Rscript /scripts/Parsing_out.R \
 	${output_folder} \
 	${tag} \
-	"${temp_dir}/GRanges.dump" 
+	${ref_gff}
 
 printf '\n\n\n*.*.*.*.*.*.*.*.Ranking genes using parsed results.*.*.*.*.*.*.*.*.\n\n'
 time Rscript /scripts/Ranking_parsed.R

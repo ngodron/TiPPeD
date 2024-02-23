@@ -9,41 +9,57 @@ library("GenomicRanges")
 Arguments <-
   commandArgs(trailingOnly = TRUE)
 
-output_dir <- Arguments[1]
+output_folder <- Arguments[1]
 tag <- Arguments[2]
-GRanges_dump_file <- Arguments[3]
-map <- Arguments[4]
+gff_file <- Arguments[3]
 
-# Test arguments ----
+# Sourcing parsing functions ----
 
-output_dir <- "~/Kevin_These/NICOLAS/GWAS_Runs/231120_GWAS_594/output/"
-tag <- "23-11_Men_Spu"
-GRanges_dump_file <-
-  paste0(output_dir, "../ref/GRanges_H37Rv_inter.dump")
-map <-
-  paste0(output_dir, "../data/", "tag", ".pseudo.map")
+source(parsing_DBGWAS.R)
+source(parsing_POUTINE.R)
+source(parsing_pyseer.R)
+source(parsing_treeWAS.R)
 
-# Functions ----
+## Making GRanges object ----
 
-parsing_treeWAS <- function(dump, test_name) {
-  # TODO
+if (! file.exists(gff_file)) {
+  stop("The path to GFF file is not correct, could not create GRanges object.")
 }
 
-## Loading GRanges and treeWAS dumps ----
+gff_df <- read_delim(file = gff_file,
+                     delim = "\t",
+                     escape_double = FALSE,
+                     col_names = FALSE,
+                     trim_ws = TRUE)
 
-GRanges_ref <- source(GRanges_dump_file)
-GRanges_ref <- GRanges_ref$value
+names(gff_df) <- c('genome','seqnames','type','start','end', 'score', 'strand','frame','info')
 
-GRanges_seqname <- as.character(seqnames(GRanges_ref))[[1]]
+# /!\ User should pay caution to use the name "gene=" for the corresponding field in info column /!\
+gff_df$info <- str_remove(gff_df$info, pattern = "(gene=)")
+gff_df$info <- str_remove(gff_df$info, pattern = "(;.*)")
+names(gff_df)[9] <- "gene"
 
-### Parsing treeWAS results ----
-# Loading dumps
+gff_df <- as.data.frame(gff_df)
 
-to_parse_treeWAS <- paste0(output_dir, tag, "/treeWAS/")
-source(paste0(to_parse_treeWAS, "TREEWAS_terminal.dump"))
-source(paste0(to_parse_treeWAS, "TREEWAS_subsequent.dump"))
-source(paste0(to_parse_treeWAS, "TREEWAS_simultaneous.dump"))
+Ranges <- IRanges(start = gff_df[,'start'], end = gff_df[,'end'])
 
-# Main ----
-parsing_treeWAS(dump = Term, test_name = 'terminal')
+GRanges_annot <- 
+  GenomicRanges::GRanges(
+    seqnames = "TiPPeD",
+    ranges = Ranges,
+    strand = gff_df[,'strand'],
+    genome = gff_df[,'genome'],
+    type = gff_df[,'type'],
+    name = gff_df[,'gene'])
 
+# Parsing ----
+
+# DBGWAS_df <- parsing_DBGWAS()
+
+# POUTINE_df <- parsing_POUTINE()
+
+pyseer_df <- parsing_pyseer(output_dir = output_folder,
+                            run_tag = tag,
+                            GRanges_ref = GRanges_annot)
+
+# treeWAS_df <- parsing_treeWAS()

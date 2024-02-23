@@ -12,6 +12,7 @@ Arguments <-
 output_folder <- Arguments[1]
 tag <- Arguments[2]
 gff_file <- Arguments[3]
+map_file <- Arguments[4]
 
 # Sourcing parsing functions ----
 
@@ -54,13 +55,45 @@ GRanges_annot <-
     type = gff_df$type,
     name = gff_df$info)
 
+# Loading files ----
+map <- read_tsv(map_file, col_names = FALSE)
+
+DBGWAS_df <- read_tsv(file = paste0(output_folder, "/DBGWAS/textualOutput/all_comps_nodes_info.tsv"))
+POUTINE_df <- read_tsv(file = paste0(output_folder, "/POUTINE/POUTINE_out"))
+pyseer_df <- read_tsv(file = paste0(output_folder, "/pyseer/annotated_", tag, "_kmers.txt"), col_names = FALSE)
+treeWAS_term <- read_tsv(file = paste0(output_folder, "/treeWAS/treeWAS_Terminal.tsv"))
+treeWAS_simu <- read_tsv(file = paste0(output_folder, "/treeWAS/treeWAS_Simultaneous.tsv"))
+treeWAS_subs <- read_tsv(file = paste0(output_folder, "/treeWAS/treeWAS_Subsequent.tsv"))
+
 # Parsing ----
 
-DBGWAS_df <- parsing_DBGWAS()
+DBGWAS_df <- parsing_DBGWAS(dbgwas_df = DBGWAS_df)
 
-POUTINE_df <- parsing_POUTINE()
+POUTINE_df <- parsing_POUTINE(poutine_df = POUTINE_df,
+                              GRanges_ref = GRanges_annot)
 
-pyseer_df <- parsing_pyseer(output_dir = output_folder,
+pyseer_df <- parsing_pyseer(pyseer_df = pyseer_df,
                             GRanges_ref = GRanges_annot)
 
-treeWAS_df <- parsing_treeWAS()
+treeWAS_term <- parsing_treeWAS(treeWAS_df = treeWAS_term,
+                                variant_map = map,
+                                GRanges_ref = GRanges_annot)
+treeWAS_simu <- parsing_treeWAS(treeWAS_df = treeWAS_simu,
+                                variant_map = map,
+                                GRanges_ref = GRanges_annot)
+treeWAS_subs <- parsing_treeWAS(treeWAS_df = treeWAS_subs,
+                                variant_map = map,
+                                GRanges_ref = GRanges_annot)
+
+write_tsv(DBGWAS_df,
+          file = paste0(output_folder, "/parsed/DBGWAS.parsed"))
+write_tsv(POUTINE_df,
+          file = paste0(output_folder, "/parsed/POUTINE.parsed"))
+write_tsv(pyseer_df,
+          file = paste0(output_folder, "/parsed/pyseer.parsed"))
+write_tsv(treeWAS_term,
+          file = paste0(output_folder, "/parsed/treeWAS_term.parsed"))
+write_tsv(treeWAS_simu,
+          file = paste0(output_folder, "/parsed/treeWAS_simu.parsed"))
+write_tsv(treeWAS_subs,
+          file = paste0(output_folder, "/parsed/treeWAS_subs.parsed"))

@@ -1,4 +1,4 @@
-parsing_POUTINE <- function(poutine_df, GRanges_annot) {
+parsing_POUTINE <- function(poutine_df, GRanges_ref) {
 
 # Pre-merging feature by position
 poutine_df |>

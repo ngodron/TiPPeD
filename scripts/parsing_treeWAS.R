@@ -1,10 +1,12 @@
-parsing_treeWAS <- function(treeWAS_df, snp_map, GRanges_annot) {
+parsing_treeWAS <- function(treeWAS_df, variant_map, GRanges_ref) {
+
+names(variant_map) <- c('Name', 'Pos')
 
 treeWAS_df <- 
-  base::merge(treeWAS_df, snp_map, by.x = 'variant', by.y = 'Name')
+  base::merge(treeWAS_df, variant_map, by.x = 'variant', by.y = 'Name')
 
 curr_seqname <- 
-  as.character(seqnames(GRanges_annot)[1])
+  as.character(seqnames(GRanges_ref)[1])
 
 treeWAS_GR <- 
   GRanges(seqnames = curr_seqname, 
@@ -14,7 +16,7 @@ treeWAS_GR <-
           strand = '*', metadata = treeWAS_df)
 
 treeWAS_feat <- 
-  mergeByOverlaps(query = GRanges_annot, subject = treeWAS_GR)
+  mergeByOverlaps(query = GRanges_ref, subject = treeWAS_GR)
 
 out_treeWAS <- 
   data.frame(Feature = treeWAS_feat$name, 

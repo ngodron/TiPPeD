@@ -42,7 +42,7 @@ time Rscript ./treeWAS_run.R \
 	${temp_dir}/${tag}/pheno/treeWAS-${tag}.pheno \
 	${variant_matrix} \
 	${treefile} \
-	${output_folder}/treeWAS \
+	${output_folder}/treeWAS/ \
 	${tag}
 echo "treeWAS exit status: ${?}"
 

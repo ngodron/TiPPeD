@@ -1,7 +1,7 @@
 library(tidyverse)
 
 
-parsing_dbgwas <- function(dbgwas_df)
+parsing_DBGWAS <- function(dbgwas_df)
 {
   
   # Renaming problematic columns
@@ -16,7 +16,8 @@ parsing_dbgwas <- function(dbgwas_df)
     separate_longer_delim(cols = Annotation, delim = '~~~') |> 
     arrange(Pvalue) |> 
     group_by(Annotation) |> 
-    slice(1) |> 
+    dplyr::slice(1) |>
+    ungroup() |> 
     identity() -> dbgwas_df_filt
   
   split_annot <- function(str) {

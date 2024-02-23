@@ -1,5 +1,4 @@
 parsing_pyseer <- function(pyseer_df, GRanges_ref) {
-  
 
 GRanges_seqname <- as.character(seqnames(GRanges_ref))[[1]]
 
@@ -60,7 +59,7 @@ pyseer_df |>
   dplyr::slice(1) |> # keeping the smallest lrt p-value for each gene
   ungroup() |> 
   mutate(Tool = 'pyseer') |> 
-  select(Gene, lrt_pvalue, Tool) |>
+  select(gene, lrt_pvalue, Tool) |>
   identity() -> pyseer_df_out
 
 names(pyseer_df_out) <- c('Feature', 'Pvalue', 'Tool')

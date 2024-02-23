@@ -13,10 +13,10 @@ GRanges_dump_file = Arguments[3]
 map_file = Arguments[4]
 
 # Testing arguments ----
-output_dir <- "./GWAS_Auto/231120_GWAS_594/output/"
-tag <- "23-11_Men_Spu"
-GRanges_dump_file <- "./GWAS_Auto/231120_GWAS_594/ref/GRanges_H37Rv_inter.dump"
-map_file <- paste0("./GWAS_Auto/231120_GWAS_594/data/", tag, ".pseudo.map")
+output_dir <- "output/without_spaces/"
+tag <- "without_spaces"
+GRanges_dump_file <- "../GWAS_Auto/231120_GWAS_594/Xtra-One_Time_Things/GRanges_H37Rv_inter.dump"
+map_file <- paste0("../GWAS_Auto/231120_GWAS_594/data/2023-11-20.pseudo.map")
 
 # Reading input files ----
 GRanges_ref <- source(GRanges_dump_file)
@@ -26,7 +26,6 @@ GRanges_seqname <- as.character(seqnames(GRanges_ref))[[1]]
 map_positions <- read.table(map_file)[, 2]
 
 ### Parsing pyseer results ----
-
 inputfile <- paste0(output_dir, tag,"/pyseer/annotated_",tag,"_kmers.txt")
 outputfile <- paste0(output_dir, tag,"/pyseer/parsed_pyseer.tsv")
 
@@ -81,72 +80,26 @@ pyseer_df <-
 all_genes <- str_split(string = pyseer_df$annot, pattern = ':|;')
 # from pyseer doc: "Chromosome:pos-pos;upstream;in;downstream" 4 is "in"
 pyseer_df$gene <- sapply(all_genes, function(x) x[[4]]) 
-pyseer_df$bounds <- sapply(all_genes, function(x) x[[2]])
+
 
 # keep the best k-mer per gene
 pyseer_df |> 
   group_by(gene) |> 
   mutate(n_kmer = n()) |> 
-  dplyr::slice(1) |>
+  dplyr::slice(1) |> # keeping the smallest lrt p-value for each gene
   ungroup() |> 
-  identity() -> pyseer_df_
+  mutate(Tool = 'pyseer') |> 
+  select(Gene, lrt_pvalue, Tool) |>
+  identity() -> pyseer_df_out
+
+names(pyseer_df_out) <- c('Feature', 'Pvalue', 'Tool')
+
+write_tsv(x = pyseer, file = '')
 ##
 
-unique_genes <-
-  unique(pyseer_df$gene)
-
-pyseer_df$gene_rank <-
-  unlist(lapply(pyseer_df$gene, function(x) {match(x, unique_genes)} ) )
-
-pyseer_df$gene_bounds <- 
-  unlist(lapply(pyseer_df$annot, function(x) {str_split(x, pattern = "\\|")[[1]][4]}))
-
-pyseer_df$position_in_gene <- 
-  unlist(lapply(pyseer_df$annot, function(x) {str_split(x, pattern = ":")[[1]][2]}))
-
-
-# This block solves a rare bug : some annotations have multiple ":" characters e.g. "Rv3106|fprA|CDS|3474007-3475377|+|NADPH:adrenodoxin:917-951"
-pyseer_df$kmer_start <-
-  lapply(pyseer_df$position_in_gene, function(x) {as.integer(str_split(x, pattern = "-")[[1]][1])})
-pyseer_df$position_in_gene[which(is.na(pyseer_df$kmer_start))] <- 
-  unlist(lapply(pyseer_df$annot[which(is.na(pyseer_df$kmer_start))], function(x) {str_split(x, pattern = ":")[[1]][3]}))
-
-pyseer_df$gene_start <-
-  unlist(lapply(pyseer_df$gene_bounds, function(x) {as.integer(str_split(x, pattern = "-")[[1]][1])}))
-
-pyseer_df$kmer_start <-
-  unlist(lapply(pyseer_df$position_in_gene, function(x) {as.integer(str_split(x, pattern = "-")[[1]][1])}))
-pyseer_df$kmer_end <-
-  unlist(lapply(pyseer_df$position_in_gene, function(x) {as.integer(str_split(x, pattern = "-")[[1]][2])}))
-if (sum(is.na(pyseer_df$kmer_start)) + sum(is.na(pyseer_df$kmer_end)) == 0) {
-  print("No missing data in pyseer kmers' bounds")
-}
-
-pyseer_df <- 
-  pyseer_df |>
-  mutate(kmer_start = kmer_start + gene_start) |>
-  mutate(kmer_end = kmer_end + gene_start) |>
-  mutate(kmer_position = paste0(kmer_start, "-", kmer_end))
-
-# out_names <-
-# c("Kmer_Rank", "Times_mapped", "Sequence", "Gene", "Gene_Rank", "Pvalue", "Effect", "Effect_StdErr", "h2", "Kmer_Position", "Gene_Bounds", "Kmer_in_Gene", "Info", "Tool")
-
-pyseer_out <- 
-  pyseer_df[,c("kmer_rank","times_mapped","variant","gene", "gene_rank","lrt_pvalue","beta","beta_stderr","variant_h2","kmer_position", "gene_bounds","position_in_gene","info")]
-pyseer_out$Tool <- "pyseer"
-names(pyseer_out) <- out_names
 
 
 
+  mutate(Tool = "pyseer") |> 
+  select(gene, lrt_pvalue, ) |> 
 
-# Unlisting columns (Otherwise gene and position_in_gene columns are empty in output .tsv file)
-for (col_name in names(pyseer_out)) {
-  pyseer_out[,col_name] <- unlist(pyseer_out[,col_name])
-}
-
-write_tsv(pyseer_out, file = outputfile)
-
-
-
-#return(pyseer_out)
-#}

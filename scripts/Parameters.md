@@ -46,11 +46,7 @@ n_threads=8
 ## Output
 ###### When launching the Docker, output_folder
 ###### To do: Logs and intermediate files to be output in ${log} for better reproducibility & bug fixing.
-output_folder="/output/"
-log="${output_folder}log"
-
 ###### Identifier for the run.
-tag="without_spaces"
 
 ## GWAS parameters (Work in progress: To be implemented!)
 ###### MAF=1 # Optional, minor allele frequency filter for variants

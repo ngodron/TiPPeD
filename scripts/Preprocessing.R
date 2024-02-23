@@ -11,7 +11,7 @@ print(Arguments)
 if (length(Arguments) < 7) stop("Not enough arguments given !")
 ## Arguments: Defining file paths and tag (= suffix) ----
 
-input_dir <- Arguments[1]
+temp_dir <- Arguments[1]
 pheno_input <- Arguments[2]
 variant_input <- Arguments[3]
 newick_input <- Arguments[4]
@@ -41,24 +41,24 @@ pheno_df[3] <-
 write.table(pheno_df[1], file = paste0(log_folder, "/", tag, "_IDs.list"), row.names = FALSE, col.names = FALSE, quote = FALSE)
 
 # DBGWAS pheno
-write.table(pheno_df, file = paste0(input_dir, tag, "/pheno/DBGWAS-", tag, ".pheno"), row.names = FALSE, sep = "\t", quote = FALSE)
+write.table(pheno_df, file = paste0(temp_dir, tag, "/pheno/DBGWAS-", tag, ".pheno"), row.names = FALSE, sep = "\t", quote = FALSE)
 
 # POUTINE pheno
 out_pheno <-
   pheno_df[,1:2]
 
-write.table(out_pheno, file = paste0(input_dir, tag, "/pheno/POUTINE-", tag, ".pheno"), row.names = FALSE, col.names = FALSE, sep = "\t", quote = FALSE)
-write.table(out_pheno, file = paste0(input_dir, tag, "/pheno/treeWAS-", tag, ".pheno"), row.names = FALSE, col.names = FALSE, sep = "\t", quote = FALSE)
+write.table(out_pheno, file = paste0(temp_dir, tag, "/pheno/POUTINE-", tag, ".pheno"), row.names = FALSE, col.names = FALSE, sep = "\t", quote = FALSE)
+write.table(out_pheno, file = paste0(temp_dir, tag, "/pheno/treeWAS-", tag, ".pheno"), row.names = FALSE, col.names = FALSE, sep = "\t", quote = FALSE)
 # Both identical, one pheno file per tool for clarity.
 
 # pyseer pheno
-write.table(out_pheno, file = paste0(input_dir, tag, "/pheno/pyseer-", tag, ".pheno"), row.names = FALSE, sep = "\t", quote = FALSE)
+write.table(out_pheno, file = paste0(temp_dir, tag, "/pheno/pyseer-", tag, ".pheno"), row.names = FALSE, sep = "\t", quote = FALSE)
 
 # pyseer: unitig-caller unitig-c_input.txt
 out_fna <-
   pheno_df[,3]
 
-write.table(out_fna, file = paste0(input_dir, tag, "/unitig_c-", tag, ".input"), row.names = FALSE, col.names = FALSE, sep = "\t", quote = FALSE)
+write.table(out_fna, file = paste0(temp_dir, tag, "/unitig_c-", tag, ".input"), row.names = FALSE, col.names = FALSE, sep = "\t", quote = FALSE)
 
 
 ## Pruning tree to have only "meningitis" and "sputum" strains, no "extra" phenotype ----
@@ -77,7 +77,7 @@ tree_ID_test <- sum(! sort(pheno_df[,1]) %in% sort(strains_tree$tip.label)) +
 print(tree_ID_test)
 if (! tree_ID_test) stop("Error: IDs are not identical between phenotype and tree files.")
 
-write.tree(phy = strains_tree, file = paste0(input_dir, tag, "/", tag, ".tree"))
+write.tree(phy = strains_tree, file = paste0(temp_dir, tag, "/", tag, ".tree"))
 
 ## Processing variant matrix ----
 
@@ -92,7 +92,7 @@ print(head(pheno_df))
 # Selecting only variants, as Presence/Absence of non-core genes is not usable by k-mer dependent tools (pyseer & DBGWAS)
 ### TO DO: No overwrite of original variant matrix ----
 write.table(x = variant_matrix,
-            file = paste0(input_dir, tag, "/", tag, "_variants.tsv"),
+            file = paste0(temp_dir, tag, "/", tag, "_variants.tsv"),
             quote = FALSE,
             sep = "\t")
 
@@ -109,4 +109,4 @@ out_fasta <-
 out_fasta <- 
   paste0(out_fasta, collapse = '\n')
 
-write(x = out_fasta, file = paste0(input_dir, tag, "/", tag, ".pseudo.mfa"))
+write(x = out_fasta, file = paste0(temp_dir, tag, "/", tag, ".pseudo.mfa"))

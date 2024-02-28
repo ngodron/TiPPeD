@@ -37,6 +37,7 @@ parsed_df |>
   slice(1) |> 
   select(Feature, Combn_Rank, N_tool, Tools) |>
   arrange(Combn_Rank) |>
+  mutate(tag = tag) |>
   identity() -> reduced_df 
 
 out_file <- paste0(output_folder, '/parsed/combined_out.tsv', collapse = '')

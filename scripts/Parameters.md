@@ -41,7 +41,7 @@ ref_feat_fasta="${input_folder}ref_features.fa"
 fastas_folder="/fastas/"
 
 ###### Number of CPU threads for parallel steps of the pipeline.
-n_threads=8
+n_threads=16
 
 ## Output
 ###### When launching the Docker, output_folder

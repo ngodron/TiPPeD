@@ -8,7 +8,7 @@ Arguments <-
   commandArgs(trailingOnly = TRUE)
 print(Arguments)
 
-if (length(Arguments) < 7) stop("Not enough arguments given !")
+if (length(Arguments) < 8) stop("Not enough arguments given !")
 ## Arguments: Defining file paths and tag (= suffix) ----
 
 temp_dir <- Arguments[1]
@@ -18,6 +18,7 @@ newick_input <- Arguments[4]
 fastas_input <- Arguments[5]
 tag <- Arguments[6]
 log_folder <- Arguments[7]
+randomize <- Arguments[8] # has to be RAND, all caps
 
 # Defining pseudofasta: function to build  a pseudo-multifasta (pseudo.mfa)
 # of As and Ts instead of 1s and 0s, to use with POUTINE.
@@ -36,6 +37,10 @@ pheno_df <-
 
 pheno_df[3] <-
   lapply(pheno_df[1], FUN = function(x) paste0(fastas_input, "/", x,".fna"))
+
+if (randomize == 'RAND') {
+  pheno_df[ ,2] <- sample(pheno_df[ ,2])
+}
 
 # Output list of IDs
 write.table(pheno_df[1], file = paste0(log_folder, "/", tag, "_IDs.list"), row.names = FALSE, col.names = FALSE, quote = FALSE)

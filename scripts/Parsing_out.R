@@ -31,7 +31,7 @@ gff_df <- read_delim(file = gff_file,
                      delim = "\t",
                      escape_double = FALSE,
                      col_names = FALSE,
-                     trim_ws = TRUE)
+                     trim_ws = TRUE, comment = '#')
 
 names(gff_df) <- c('genome','seqnames','type','start','end', 
                    'score', 'strand', 'frame', 'info')

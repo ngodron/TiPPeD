@@ -18,11 +18,11 @@ newick_input <- Arguments[4]
 fastas_input <- Arguments[5]
 tag <- Arguments[6]
 log_folder <- Arguments[7]
-randomize <- Arguments[8] # has to be RAND, all caps
+gff_path <- Arguments[8]
+randomize <- Arguments[9] # has to be RAND, all caps
 
 # Defining pseudofasta: function to build  a pseudo-multifasta (pseudo.mfa)
 # of As and Ts instead of 1s and 0s, to use with POUTINE.
-
 pseudofasta <- function(x) {
   genome <- c('A', 'T')[as.numeric(x[-1]) + 1]
   genome <- paste0(genome, collapse = "")
@@ -115,3 +115,7 @@ out_fasta <-
   paste0(out_fasta, collapse = '\n')
 
 write(x = out_fasta, file = paste0(temp_dir, tag, "/", tag, ".pseudo.mfa"))
+
+## Remove fasta sequence from GFF(prokka) reference file 
+gff_clean <- cat('python3 ','/scripts/remove_seq_from_prokka.py ', gff_path)
+system(command = gff_clean)

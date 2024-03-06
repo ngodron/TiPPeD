@@ -8,7 +8,7 @@ Arguments <-
   commandArgs(trailingOnly = TRUE)
 print(Arguments)
 
-if (length(Arguments) < 8) stop("Not enough arguments given !")
+if (length(Arguments) < 9) stop("Not enough arguments given !")
 ## Arguments: Defining file paths and tag (= suffix) ----
 
 temp_dir <- Arguments[1]
@@ -117,5 +117,6 @@ out_fasta <-
 write(x = out_fasta, file = paste0(temp_dir, tag, "/", tag, ".pseudo.mfa"))
 
 ## Remove fasta sequence from GFF(prokka) reference file 
-gff_clean <- cat('python3 ','/scripts/remove_seq_from_prokka.py ', gff_path)
+gff_clean <- glue('python3 /scripts/remove_seq_from_prokka.py {gff_path}')
+
 system(command = gff_clean)

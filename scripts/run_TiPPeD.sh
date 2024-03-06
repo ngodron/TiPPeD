@@ -50,18 +50,19 @@ mkdir -p ${temp_dir}/${tag}/pheno/
 
 
 
-# printf '\n\n\n*.*.*.*.*.*.*.*. Pre-processing: phenotype and variant matrices, phylogenetic tree.*.*.*.*.*.*.*.*.\n\n'
-# cd "/scripts"
-# time Rscript --vanilla \
-# 				"/scripts/Preprocessing.R" \
-# 				${temp_dir} \
-# 				${phenotype} \
-# 				${variant_matrix} \
-# 				${treefile} \
-# 				${fastas_folder} \
-# 				${tag} \
-# 				${log} \
-# 				${randomize}
+printf '\n\n\n*.*.*.*.*.*.*.*. Pre-processing: phenotype and variant matrices, phylogenetic tree.*.*.*.*.*.*.*.*.\n\n'
+cd "/scripts"
+time Rscript --vanilla \
+				"/scripts/Preprocessing.R" \
+				${temp_dir} \
+				${phenotype} \
+				${variant_matrix} \
+				${treefile} \
+				${fastas_folder} \
+				${tag} \
+				${log} \
+				${ref_gff} \
+				${randomize}
 
 # printf '\n\n\n*.*.*.*.*.*.*.*. Running GWAS tools.*.*.*.*.*.*.*.*.\n\n'
 # # Args for this bash script are sourced from 'Parameters.md' for convenience (numerous arguments).
@@ -80,13 +81,13 @@ mkdir -p ${temp_dir}/${tag}/pheno/
 # 		${ref_gff} \
 # 		${variant_map}
 
-printf '\n\n\n*.*.*.*.*.*.*.*. Ranking genes using parsed results.*.*.*.*.*.*.*.*.\n\n'
-cd "/scripts"
-time Rscript --vanilla \
-			"combine_outputs.R" \
-			${output_folder} \
-			${tag} \
-			${ref_gff}
+# printf '\n\n\n*.*.*.*.*.*.*.*. Ranking genes using parsed results.*.*.*.*.*.*.*.*.\n\n'
+# cd "/scripts"
+# time Rscript --vanilla \
+# 			"combine_outputs.R" \
+# 			${output_folder} \
+# 			${tag} \
+# 			${ref_gff}
 
 if [[  "$@" =~ "--cleanup" ]]; then
 		realpath "${output_folder}/trashme*" | xargs rm -r

@@ -51,4 +51,5 @@ n_threads=16
 ## GWAS parameters (Work in progress: To be implemented!)
 ###### MAF=1 # Optional, minor allele frequency filter for variants
 
-###### n_random_pheno=0 # Number of random phenotype permutations to build null-hypothesis p-value distributions
+###### 
+randomize="FALSE"

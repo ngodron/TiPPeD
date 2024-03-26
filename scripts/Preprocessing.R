@@ -19,7 +19,7 @@ fastas_input <- Arguments[5]
 tag <- Arguments[6]
 log_folder <- Arguments[7]
 gff_path <- Arguments[8]
-randomize <- Arguments[9] # has to be RAND, all caps
+randomize <- Arguments[9]
 
 # Defining pseudofasta: function to build  a pseudo-multifasta (pseudo.mfa)
 # of As and Ts instead of 1s and 0s, to use with POUTINE.
@@ -38,7 +38,8 @@ pheno_df <-
 pheno_df[3] <-
   lapply(pheno_df[1], FUN = function(x) paste0(fastas_input, "/", x,".fna"))
 
-if (randomize == 'RAND') {
+if (as.logical(randomize)) {
+  print('Randomizing the phenotype')
   pheno_df[ ,2] <- sample(pheno_df[ ,2])
 }
 
@@ -75,11 +76,11 @@ strains_tree <-
   ape::keep.tip(full_tree, as.vector(pheno_df[,1]))
 
 # Testing whether tree tips are the requested IDs
-print("Testing whether tree tip labels and phenotype IDs are identical")
+cat("Testing whether tree tip labels and phenotype IDs are identical: ")
 
 tree_ID_test <- sum(! sort(pheno_df[,1]) %in% sort(strains_tree$tip.label)) + 
   sum(! sort(strains_tree$tip.label) %in% sort(pheno_df[,1])) == 0
-print(tree_ID_test)
+cat(tree_ID_test, '\n')
 if (! tree_ID_test) stop("Error: IDs are not identical between phenotype and tree files.")
 
 write.tree(phy = strains_tree, file = paste0(temp_dir, tag, "/", tag, ".tree"))

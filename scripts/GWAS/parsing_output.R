@@ -479,4 +479,3 @@ names(out_DBGWAS) <- columns_names
 
 write_tsv(out_DBGWAS, file = outputfile)
 
-

@@ -21,14 +21,14 @@ mkdir -p ${output_pyseer}
 ##	DBGWAS:
 printf '\n\n\n*.*.*.*.*.*.*.*. Running DBGWAS .*.*.*.*.*.*.*.*.\n\n'
 export OPENSSL_CONF=/etc/ssl/
-rm -rf ${output_folder}/DBGWAS # To do: add testing condition for existing output and warning message.
+rm -rf ${output_folder}/DBGWAS/ # To do: add testing condition for existing output and warning message.
 cd ${output_folder}
 
 time ${tools}/dbgwas/bin/DBGWAS \
 	-strains ${temp_dir}/${tag}/pheno/DBGWAS-${tag}.pheno \
 	-newick ${treefile} \
 	-nc-db ${ref_feat_fasta} \
-	-SFF q0.99 \
+	-SFF p0.99 \
 	-no-preview \
 	-output ${output_folder}/DBGWAS \
 	-nb-cores ${n_threads}

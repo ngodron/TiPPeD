@@ -26,7 +26,7 @@ source('parsing_treeWAS.R')
 if (! file.exists(gff_file)) {
   stop("The path to GFF file is not correct, could not create GRanges object.")
 }
-# call system remove_seq_from_gff.py
+
 gff_df <- read_delim(file = gff_file,
                      delim = "\t",
                      escape_double = FALSE,

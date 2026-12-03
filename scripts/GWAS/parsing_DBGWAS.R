@@ -3,6 +3,12 @@ library(tidyverse)
 
 parsing_DBGWAS <- function(dbgwas_df)
 {
+  # Check if dataframe is empty (special case for randomised iterations where no q-value is less than 1)
+  if (nrow(dbgwas_df) == 0) {
+    warning("DBGWAS produced no results, returning placeholder dataframe with NA value")
+    dbgwas_out <- data.frame(Feature = NA, Pvalue = NA, Tool = "DBGWAS")
+    return(dbgwas_out)
+  }
   
   # Renaming problematic columns
   names(dbgwas_df)[match('Annotations(sep=~~~)', names(dbgwas_df))] <- 'Annotation' 
@@ -12,6 +18,12 @@ parsing_DBGWAS <- function(dbgwas_df)
   
   dbgwas_df <- dbgwas_df[to_keep, ]
   
+  # Testing if df is empty after to_keep filter
+  if(sum(! is.na(dbgwas_df[1,])) == 0) {
+    dbgwas_out <- data.frame(Feature = NA, Pvalue = NA, Tool = "DBGWAS")
+    return(dbgwas_out)
+  }
+  else {
   dbgwas_df |> 
     separate_longer_delim(cols = Annotation, delim = '~~~') |> 
     arrange(Pvalue) |> 
@@ -32,4 +44,4 @@ parsing_DBGWAS <- function(dbgwas_df)
     identity() -> dbgwas_out
   
   return(dbgwas_out)
-}
+}}

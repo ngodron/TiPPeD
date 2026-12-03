@@ -6,12 +6,12 @@ This pipeline unites four different state-of-the-art GWAS microbial tools.
 It reconciles their results, in order to offer potentially better sensitivity and specificity of genotype-phenotype hits.
 
 
-Our method is inspired by [ensemble learning](https://en.wikipedia.org/wiki/Ensemble_learning) methods.
+Our method is (very loosely) inspired by [ensemble learning](https://en.wikipedia.org/wiki/Ensemble_learning) methods.
 
 
-Indeed, we acknowledge two assumptions about the four GWAS methods:
+We acknowledge two assumptions about the four GWAS methods:
 - They are informative, in the sense that they can retrieve accurately some association signals, even from complex or _noisy_ phenotypes.
-- They are sufficiently independent between one another.
+- They are sufficiently independent between one another in order for this information not to be fully redundant.
 
 Under these two assumptions, the odds of getting false positive and false negative results consensual among all methods are much lower than the same odds for any individual tool.
 
@@ -60,7 +60,8 @@ docker run \
 	# Alternatively 'run -it [-v options] tipped:latest /bin/bash' to explore the Docker, or launch a manual run.
 ```
 
-We advise 'naive' users not to the *--rm* flag before getting familiar with our pipeline, to allow for exploration of all files in case of errors during the run.
+We advise 'naive' users not to the *--rm* flag before getting familiar with our pipeline.
+This allows exploring files inside the container in case errors happen during the run.
 
 
 Parameters.md contains instructions on expected data formatting.
@@ -74,7 +75,7 @@ Files are expected to be organised as such:
 
 ```
  input_folder/ ¤
- ├── Parameters.md \*
+ ├── Parameters.md *
  ├── phenotype.tsv
  ├── variant_matrix.tsv +
  ├── variant_map.tsv
@@ -89,14 +90,19 @@ Files are expected to be organised as such:
  └── StrainX.fa +
  output_folder/ ¤
 
+*: Our scripts expect the file containing all arguments to be named ├── Parameters.md. 
 ¤: Folders to be mounted on Docker volumes.
-+: Columns in the variant matrix file,
-tip labels in the phylogenetic tree,
-as well as strains' fastas file names should match the strain IDs provided in the first column of *phenotype.tsv*.
-\*: Our scripts expect the file containing all arguments to be named *Parameters.md*. 
++: Strain IDs provided in the first column of ├── phenotype.tsv should match with:
+	- Columns in the variant matrix file,
+	- Tip labels in the phylogenetic tree,
+	- Fasta file names.
 ```
 
 ## To do:
 ### Documentation:
 - Toy files to exemplify correct input formats.
 - Detailed explanation of pipeline design in README.md.
+
+### Implementing features
+- Minor Allele Frequency (MAF) filter
+- Phenotype permutations: random_pheno parameter

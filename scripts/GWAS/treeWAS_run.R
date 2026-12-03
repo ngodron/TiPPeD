@@ -40,15 +40,30 @@ SNPs <- read.csv(snp_input,
                  row.names = 1,
                  header=TRUE,
                  sep="\t")
+print(dim(SNPs))
+print(length(newick_tree$tip.label))
 
 ## QC tests ----
 print("Checking names are consistent between pheno and tree objects")
-sum(! names(vect_pheno) %in% newick_tree$tip.label) + 
+test_pheno <- sum(! names(vect_pheno) %in% newick_tree$tip.label) + 
   sum(! newick_tree$tip.label %in% names(vect_pheno)) == 0
+print(test_pheno)
 
 print("Checking names are consistent between SNPs and tree objects") 
-sum(! rownames(SNPs) %in% newick_tree$tip.label) + 
+test_matrix <- sum(! rownames(SNPs) %in% newick_tree$tip.label) + 
   sum(! newick_tree$tip.label %in% rownames(SNPs)) == 0
+print(test_matrix)
+
+if(! (test_pheno & test_matrix)) {
+  print("Either the pheno or SNPs file are not coherent with the tree in terms of strain IDs.")
+
+  print("Printing IDs from pheno not found in tree, if any:")
+  print(names(vect_pheno)[! names(vect_pheno) %in% newick_tree$tip.label])
+
+  print("Printing IDs from variant matrix not found in tree, if any:")
+  print(rownames(SNPs)[! rownames(SNPs) %in% newick_tree$tip.label])
+  stop("IDs from input files are not coherent, see error trace & debugging info above.")
+}
 
 # Running treeWAS and outputs ----
 setwd(output_dir)

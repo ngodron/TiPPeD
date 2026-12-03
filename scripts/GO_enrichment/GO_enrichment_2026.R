@@ -64,7 +64,7 @@ main_dir <- "/home/nicolas/Work/Kevin_These/2024_Final/GWAS_407_PanSensitive/"
 ranked_df_path <- paste0(main_dir,  "Ontology/Recent/Table_S2_ranks.tsv")
 
 GO_Ami_UniProt_path <- paste0(main_dir, "ref/Gene_Ontology/UniProtKB_H37Rv_GeneOntology_AmiGO.tsv")
-GO_Ami_AllSources_path <- paste0(main_dir, "ref/Gene_Ontology/AllSources_H37Rv_GeneOntology_AmiGO.tsv")
+GO_Ami_AllSources_path <- paste0(main_dir, "ref/Gene_Ontology/AllSources_H37Rv_GeneOntology_AmiGO_2026.tsv")
 annot_path <- paste0(main_dir, "ref/Mycobacterium_tuberculosis_H37Rv_txt_v4.txt")
 out_prefix <- paste0(main_dir,  "Ontology/Recent/")
 
